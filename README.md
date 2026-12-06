@@ -21,6 +21,12 @@
 </p>
 
 <p align="center">
+  <a href="https://www.linkedin.com/feed/update/urn:li:activity:7535390098322939904/">
+    <img alt="Watch the project video on LinkedIn" src="https://img.shields.io/badge/Watch%20the%20video-LinkedIn-0A66C2?logo=linkedin&logoColor=white">
+  </a>
+</p>
+
+<p align="center">
   <img src="docs/screenshots/cover.png" alt="Badel screens" width="900">
 </p>
 
