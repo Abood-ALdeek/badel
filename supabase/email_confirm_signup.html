@@ -1,0 +1,21 @@
+<!-- Supabase → Authentication → Emails → Templates → "Confirm sign up".
+     Subject: كود تأكيد بدّل · Your Badel code: {{ .Token }} -->
+<div style="margin:0;padding:32px 12px;background:#F7F6FC;font-family:Tahoma,Arial,sans-serif;">
+  <div style="max-width:440px;margin:0 auto;background:#ffffff;border-radius:24px;overflow:hidden;border:1px solid #E9E5F5;">
+    <div style="background:linear-gradient(135deg,#24126E,#4B2FE0,#8E4DFF);background-color:#4B2FE0;padding:28px 24px;text-align:center;">
+      <div style="font-size:34px;font-weight:900;color:#ffffff;letter-spacing:1px;">بدّل · Badel</div>
+      <div style="font-size:14px;color:#E6E0FF;margin-top:6px;">بدّل اللي عندك باللي بتحتاجه</div>
+    </div>
+    <div style="padding:28px 24px;text-align:center;color:#1A1630;">
+      <div dir="rtl" style="font-size:18px;font-weight:700;">أهلاً فيك! هاد كود تأكيد حسابك</div>
+      <div style="font-size:14px;color:#77728F;margin-top:4px;">Welcome! Here is your confirmation code</div>
+      <div style="margin:24px auto;padding:18px 10px;max-width:260px;background:#EFEBFF;border-radius:18px;font-size:38px;font-weight:900;letter-spacing:10px;color:#2E1A87;direction:ltr;">{{ .Token }}</div>
+      <div dir="rtl" style="font-size:14px;color:#3D3856;line-height:1.8;">اكتب الكود بالتطبيق عشان تكمل.<br>الكود صالح لمدة ساعة.</div>
+      <div style="font-size:13px;color:#77728F;line-height:1.7;margin-top:8px;">Type this code in the app to finish. It works for one hour.</div>
+    </div>
+    <div style="padding:16px 24px;background:#FAF9FE;border-top:1px solid #E9E5F5;text-align:center;font-size:12px;color:#A9A3C2;line-height:1.7;">
+      <span dir="rtl">إذا ما عملت حساب ببدّل، تجاهل هالإيميل.</span><br>
+      If you didn't sign up for Badel, you can ignore this email.
+    </div>
+  </div>
+</div>
