@@ -24,6 +24,9 @@
   <a href="https://www.linkedin.com/feed/update/urn:li:activity:7535390098322939904/">
     <img alt="Watch the project video on LinkedIn" src="https://img.shields.io/badge/Watch%20the%20video-LinkedIn-0A66C2?logo=linkedin&logoColor=white">
   </a>
+  <a href="https://github.com/Abood-ALdeek/badel/raw/main/release/badel.apk">
+    <img alt="Download the Android APK" src="https://img.shields.io/badge/Download-APK-3DDC84?logo=android&logoColor=white">
+  </a>
 </p>
 
 <p align="center">
