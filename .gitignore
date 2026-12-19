@@ -54,3 +54,6 @@ keys.json
 /android/key.properties
 *.jks
 *.keystore
+
+# Play Store upload bundles (uploaded to Play Console, not to GitHub)
+release/*.aab
