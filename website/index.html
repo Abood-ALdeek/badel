@@ -3,341 +3,245 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>بدّل — بدّل أغراضك مجاناً | Badel</title>
-<meta name="description" content="بدّل الأغراض اللي ما بتستعملها مع ناس ببلدك، بدون فلوس. Swap things you don't use with people in your country — no money needed.">
-<meta name="theme-color" content="#2E1A87">
+<title>بدّل: بدّل اللي عندك باللي بتحتاجه</title>
+<meta name="description" content="بدّل الأغراض اللي ما بتستعملها مع ناس من بلدك، بدون فلوس. Swap things you don't use with people in your country, without money.">
+<meta name="theme-color" content="#170B4A">
 <link rel="icon" type="image/png" href="img/icon.png">
 <link rel="apple-touch-icon" href="img/icon.png">
-<meta property="og:title" content="بدّل — Badel">
-<meta property="og:description" content="بدّل اللي عندك باللي بتحتاجه، بدون فلوس. Swap what you have for what you need.">
+<meta property="og:title" content="بدّل | Badel">
+<meta property="og:description" content="بدّل اللي عندك باللي بتحتاجه، بدون فلوس.">
 <meta property="og:image" content="https://badel.adham.no/img/og.png">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400..700&display=swap">
 <style>
 :root{
-  --primary:#5B3DF5;--primary-dark:#2E1A87;--primary-light:#9B7BFF;--accent:#F0479B;--coral:#FF4F7B;
-  --bg:#F6F4FC;--ink:#1A1630;--muted:#6E6987;--line:#E7E2F5;--mint:#EEE9FF;
-  --radius:24px;
-  --font:"Segoe UI","Noto Sans Arabic","Noto Sans",Tahoma,system-ui,-apple-system,sans-serif;
+  --night:#170B4A; --violet:#5B3DF5; --pink:#F0479B; --mist:#F3F0FF; --ink:#1A1238; --soft:#5E5780;
+  --edge:max(24px,calc((100vw - 1180px)/2));
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
-body{font-family:var(--font);color:var(--ink);background:var(--bg);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
-img{max-width:100%;display:block}
+body{font:400 1.0625rem/1.85 Alexandria,"Segoe UI",Tahoma,sans-serif;color:var(--ink);background:#fff}
+img,svg{display:block;max-width:100%}
+img{height:auto}
 a{color:inherit;text-decoration:none}
-.wrap{width:min(1160px,100% - 40px);margin-inline:auto}
+h1,h2,h3{font-weight:600;line-height:1.3;text-wrap:balance}
+h2{font-size:clamp(1.85rem,3.6vw,2.9rem)}
+:focus-visible{outline:3px solid var(--pink);outline-offset:4px;border-radius:8px}
 
-/* nav */
-.nav{position:fixed;inset:0 0 auto;z-index:50;transition:background .3s,box-shadow .3s,backdrop-filter .3s}
-.nav.scrolled{background:rgba(30,16,90,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 8px 30px rgba(20,10,60,.25)}
-.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:72px;gap:16px}
-.brand{display:flex;align-items:center;gap:10px;color:#fff;font-weight:800;font-size:1.35rem}
-.brand img{width:40px;height:40px;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
-.nav-links{display:flex;align-items:center;gap:26px;color:rgba(255,255,255,.85);font-weight:600;font-size:.95rem}
-.nav-links a:hover{color:#fff}
-.nav-actions{display:flex;align-items:center;gap:10px}
-.lang{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;border-radius:999px;padding:8px 16px;font:inherit;font-weight:700;cursor:pointer;transition:background .2s}
-.lang:hover{background:rgba(255,255,255,.22)}
+.phone{background:#0D0630;border-radius:46px;padding:9px;box-shadow:0 0 0 1.5px #6F5FB5,0 50px 90px -20px rgba(9,3,40,.6)}
+.phone img{width:100%;border-radius:38px}
 
-.btn{display:inline-flex;align-items:center;gap:10px;border-radius:16px;padding:14px 22px;font-weight:800;font-size:1rem;transition:transform .2s,box-shadow .2s,background .2s;cursor:pointer;border:0;font-family:inherit}
-.btn:hover{transform:translateY(-2px)}
-.btn svg{width:22px;height:22px;flex:none}
-.btn-play{background:#0d0b1a;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.35)}
-.btn-play small{display:block;font-size:.7rem;font-weight:600;opacity:.75;line-height:1.1}
-.btn-play span{line-height:1.2;text-align:start}
-.btn-ghost{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.35)}
-.btn-ghost:hover{background:rgba(255,255,255,.2)}
-.btn-sm{padding:9px 16px;border-radius:12px;font-size:.9rem}
-.btn-grad{background:linear-gradient(135deg,var(--accent),var(--coral));color:#fff;box-shadow:0 10px 24px rgba(240,71,155,.4)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;font-weight:500;font-size:1.03rem;line-height:1.2;padding:18px 28px;border-radius:16px;transition:background .2s,color .2s}
+.btn svg{width:20px;height:20px;flex:none}
+.on-dark .btn.main{background:#fff;color:var(--night)}
+.on-dark .btn.main:hover{background:#DED5FF}
+.on-dark .btn.alt{color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.38)}
+.on-dark .btn.alt:hover{background:rgba(255,255,255,.12)}
+.get{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
 
-/* hero */
-.hero{position:relative;color:#fff;padding:130px 0 120px;background:radial-gradient(1200px 600px at 85% -10%,#7b5cff 0%,transparent 60%),radial-gradient(900px 600px at -10% 110%,#c03fd6 0%,transparent 55%),linear-gradient(160deg,#1f1170 0%,var(--primary-dark) 40%,#4b2ad6 100%);overflow:hidden}
-.hero::after{content:"";position:absolute;inset:auto 0 -1px;height:90px;background:var(--bg);clip-path:ellipse(75% 100% at 50% 100%)}
-.blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.55;animation:float 14s ease-in-out infinite}
-.blob.b1{width:340px;height:340px;background:var(--accent);top:12%;inset-inline-start:-80px}
-.blob.b2{width:260px;height:260px;background:#6d4bff;bottom:8%;inset-inline-end:30%;animation-delay:-5s}
-@keyframes float{0%,100%{transform:translate(0,0)}50%{transform:translate(30px,-30px)}}
-.hero-grid{position:relative;z-index:2;display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:40px}
-.pill{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);padding:7px 14px;border-radius:999px;font-size:.88rem;font-weight:700;margin-bottom:22px}
-.pill i{width:8px;height:8px;border-radius:50%;background:#3ee08f;box-shadow:0 0 0 4px rgba(62,224,143,.25)}
-.hero h1{font-size:clamp(2.3rem,5.2vw,4.1rem);line-height:1.15;font-weight:900;letter-spacing:-.5px;margin-bottom:20px}
-.hero h1 em{font-style:normal;background:linear-gradient(90deg,#ffb3d9,#fff 60%);-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero p.lead{font-size:clamp(1.05rem,1.6vw,1.25rem);color:rgba(255,255,255,.85);max-width:560px;margin-bottom:32px}
-.cta-row{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:34px}
-.chips{display:flex;flex-wrap:wrap;gap:10px}
-.chip{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border-radius:14px;padding:10px 14px;font-weight:700;font-size:.92rem}
-.chip b{font-size:1.1rem}
-.hero-visual{position:relative;height:600px}
-.phone{position:absolute;width:290px;border-radius:34px;overflow:hidden;box-shadow:0 40px 80px rgba(10,5,40,.55),0 0 0 1px rgba(255,255,255,.12)}
-.phone.p1{inset-inline-end:40px;top:0;z-index:2;transform:rotate(-4deg);animation:bob 7s ease-in-out infinite}
-.phone.p2{inset-inline-start:10px;top:90px;width:250px;transform:rotate(7deg);opacity:.92;animation:bob 7s ease-in-out infinite -3.5s}
-@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -14px}}
+/* Opening */
+.hero{position:relative;overflow:hidden;color:#fff;text-align:center;
+  background:radial-gradient(48% 46% at 50% 78%,#7C5CFF 0%,rgba(91,61,245,.62) 42%,transparent 100%),radial-gradient(36% 40% at 82% 92%,rgba(240,71,155,.55),transparent 100%),var(--night)}
+.top{display:flex;align-items:center;justify-content:space-between;padding:24px var(--edge)}
+.brand{display:flex;align-items:center;gap:12px;font-weight:600;font-size:1.35rem}
+.brand img{width:44px;height:44px;border-radius:13px}
+.lang{font:500 1rem/1 Alexandria,Tahoma,sans-serif;color:#fff;background:none;border:0;padding:14px 6px;cursor:pointer}
+.lang:hover{color:#CDBFFF}
+.hero h1{font-size:clamp(2.35rem,5.6vw,4.5rem);line-height:1.22;letter-spacing:0;margin:clamp(28px,5vh,60px) auto 18px;padding-inline:20px;max-width:15em}
+[dir=ltr] .hero h1{letter-spacing:-.025em;line-height:1.12}
+.hero>p{font-size:clamp(1.05rem,1.6vw,1.28rem);color:#D9D1FF;padding-inline:24px;margin-bottom:34px}
+.hero .note{font-size:.95rem;margin:20px 0 0;color:#C3B8F5}
+.stage{position:relative;display:flex;justify-content:center;align-items:flex-start;height:clamp(400px,44vw,600px);margin-top:clamp(44px,6vh,72px)}
+.stage .phone{flex:none;width:clamp(226px,25vw,330px)}
+.stage .mid{position:relative;z-index:2}
+.stage .side{width:clamp(196px,21.5vw,284px);margin-top:clamp(56px,7vw,104px);margin-inline:clamp(-46px,-1vw,40px)}
+.stage .side:first-child{margin-inline-end:36px}.stage .side:last-child{margin-inline-start:36px}
 
-/* sections */
-section{padding:100px 0}
-.eyebrow{display:inline-block;color:var(--primary);background:var(--mint);font-weight:800;font-size:.85rem;padding:6px 14px;border-radius:999px;margin-bottom:14px}
-.sec-head{text-align:center;max-width:680px;margin:0 auto 56px}
-.sec-head h2{font-size:clamp(1.8rem,3.4vw,2.6rem);line-height:1.25;font-weight:900;margin-bottom:12px}
-.sec-head p{color:var(--muted);font-size:1.08rem}
+/* The three steps, with one phone that follows */
+.steps{padding:clamp(80px,11vw,150px) var(--edge) 0}
+.steps>h2{max-width:14em}
+.story{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:clamp(32px,6vw,96px)}
+.story ol{list-style:none}
+.story li{min-height:88vh;display:flex;flex-direction:column;justify-content:center;transition:opacity .45s}
+.story.live li:not(.now){opacity:.32}
+.story h3{font-size:clamp(1.5rem,2.5vw,2.05rem);margin-bottom:14px}
+.story li p{color:var(--soft);font-size:1.18rem;max-width:30em}
+.story b{font-weight:600;font-size:1.5rem;color:var(--violet);margin-bottom:10px}
+.pin{position:sticky;top:6vh;height:88vh;min-height:520px;display:grid;place-items:center;overflow:hidden;border-radius:44px;background:radial-gradient(70% 60% at 50% 100%,#D9CEFF,transparent),var(--mist)}
+.pin .phone{width:min(330px,38vh);min-width:250px;box-shadow:0 0 0 1.5px #6F5FB5,0 40px 70px -24px rgba(50,25,150,.5)}
+.pin .screen{display:grid;border-radius:38px;overflow:hidden}
+.pin .screen img{grid-area:1/1;opacity:0;border-radius:0;transition:opacity .45s}
+.pin .screen img.now{opacity:1}
+.inline{display:none}
 
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;counter-reset:s}
-.step{position:relative;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:34px 28px;box-shadow:0 10px 30px rgba(46,26,135,.06)}
-.step .num{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;font-size:1.4rem;font-weight:900;color:#fff;background:linear-gradient(135deg,var(--primary),var(--primary-light));margin-bottom:18px;box-shadow:0 10px 20px rgba(91,61,245,.35)}
-.step:nth-child(2) .num{background:linear-gradient(135deg,var(--accent),var(--coral));box-shadow:0 10px 20px rgba(240,71,155,.35)}
-.step:nth-child(3) .num{background:linear-gradient(135deg,#12b76a,#34d399);box-shadow:0 10px 20px rgba(18,183,106,.3)}
-.step h3{font-size:1.25rem;margin-bottom:8px;font-weight:800}
-.step p{color:var(--muted)}
+/* Categories */
+.all{padding:clamp(90px,11vw,150px) var(--edge);text-align:center}
+.all p{color:var(--soft);margin:12px 0 44px;font-size:1.12rem}
+.all ul{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.all li{--c:var(--violet);padding:13px 22px;border-radius:14px;font-weight:400;line-height:1.4;background:color-mix(in srgb,var(--c) 10%,#fff);color:color-mix(in srgb,var(--c) 52%,#120B2E)}
 
-.features{background:#fff}
-.feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
-.feat{padding:30px;border-radius:var(--radius);background:var(--bg);border:1px solid var(--line);transition:transform .25s,box-shadow .25s,border-color .25s}
-.feat:hover{transform:translateY(-6px);box-shadow:0 22px 40px rgba(46,26,135,.12);border-color:transparent}
-.ico{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;margin-bottom:18px;background:var(--mint);color:var(--primary)}
-.ico svg{width:28px;height:28px}
-.feat:nth-child(3n+2) .ico{background:#ffe4f1;color:var(--accent)}
-.feat:nth-child(3n) .ico{background:#dcfce9;color:#0f9f5c}
-.feat h3{font-size:1.15rem;font-weight:800;margin-bottom:6px}
-.feat p{color:var(--muted);font-size:.98rem}
+/* Before you swap */
+.know{margin-inline:max(16px,calc((100vw - 1240px)/2));border-radius:44px;background:var(--mist);display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1fr);gap:clamp(24px,5vw,80px);overflow:hidden;padding-inline:clamp(24px,5vw,72px)}
+.know .phone{width:min(100%,340px);justify-self:center;align-self:end;margin:64px 0 -78px;box-shadow:0 0 0 1.5px #6F5FB5,0 40px 70px -24px rgba(50,25,150,.45)}
+.know .words{align-self:center;padding-block:clamp(56px,7vw,96px)}
+.know dl{margin-top:36px}
+.know dt{font-weight:600;font-size:1.18rem}
+.know dd{color:var(--soft)}
+.know dd+dt{margin-top:24px}
 
-.shots{overflow:hidden}
-.rail{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 20px 30px;scrollbar-width:none}
-.rail::-webkit-scrollbar{display:none}
-.rail img{flex:none;width:250px;border-radius:26px;scroll-snap-align:center;box-shadow:0 24px 50px rgba(46,26,135,.22);transition:transform .3s}
-.rail img:hover{transform:scale(1.03)}
-.rail-ctrl{display:flex;justify-content:center;gap:12px;margin-top:8px}
-.rail-ctrl button{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:#fff;cursor:pointer;display:grid;place-items:center;color:var(--primary);transition:background .2s}
-.rail-ctrl button:hover{background:var(--mint)}
-.rail-ctrl svg{width:22px;height:22px}
-[dir=rtl] .rail-ctrl svg{transform:scaleX(-1)}
+.end{margin-top:clamp(90px,11vw,150px);color:#fff;text-align:center;padding:clamp(80px,10vw,132px) var(--edge) 32px;
+  background:radial-gradient(60% 70% at 50% 0%,rgba(124,92,255,.85),transparent),radial-gradient(34% 50% at 14% 10%,rgba(240,71,155,.4),transparent),var(--night)}
+.end>img{width:92px;border-radius:26px;margin:0 auto 28px}
+.end h2{margin-bottom:34px}
+.end footer{display:flex;flex-wrap:wrap;gap:10px 30px;margin-top:clamp(72px,9vw,120px);color:#C3B8F5;font-size:.97rem}
+.end footer a:hover{color:#fff}
+.end footer span.c{margin-inline-start:auto}
 
-.cats{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:900px;margin:0 auto}
-.cats span{background:#fff;border:1px solid var(--line);padding:10px 18px;border-radius:999px;font-weight:700;color:var(--ink);font-size:.95rem}
-
-.cta{padding:0 0 100px}
-.cta-box{position:relative;overflow:hidden;border-radius:36px;padding:70px 40px;text-align:center;color:#fff;background:radial-gradient(600px 300px at 90% 0%,rgba(255,79,123,.55),transparent 60%),linear-gradient(135deg,var(--primary-dark),var(--primary))}
-.cta-box h2{font-size:clamp(1.8rem,3.6vw,2.8rem);font-weight:900;margin-bottom:12px}
-.cta-box p{color:rgba(255,255,255,.85);font-size:1.1rem;margin-bottom:30px}
-.cta-box .cta-row{justify-content:center;margin:0}
-
-footer{background:#120b3a;color:rgba(255,255,255,.7);padding:50px 0 34px}
-.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:24px;align-items:center}
-.foot-links{display:flex;flex-wrap:wrap;gap:22px;font-weight:600}
-.foot-links a:hover{color:#fff}
-.copy{margin-top:28px;padding-top:22px;border-top:1px solid rgba(255,255,255,.1);font-size:.88rem;text-align:center}
-
-.reveal{opacity:0;transform:translateY(28px);transition:opacity .8s ease,transform .8s ease}
-.reveal.in{opacity:1;transform:none}
-
-@media (max-width:960px){
-  .hero-grid{grid-template-columns:1fr;text-align:center}
-  .hero p.lead{margin-inline:auto}
-  .cta-row,.chips{justify-content:center}
-  .hero-visual{height:470px;max-width:460px;margin:10px auto 0;width:100%}
-  .phone{width:230px}.phone.p2{width:200px}
-  .phone.p1{inset-inline-end:calc(50% - 175px)}.phone.p2{inset-inline-start:calc(50% - 190px)}
-  .steps,.feat-grid{grid-template-columns:1fr 1fr}
-  .nav-links{display:none}
+@media (prefers-reduced-motion:no-preference){
+  .stage .phone{animation:rise 1s cubic-bezier(.2,.8,.2,1) both}
+  .stage .side{animation-delay:.16s}
+  @keyframes rise{from{transform:translateY(140px);opacity:0}}
 }
-@media (max-width:620px){
-  .steps,.feat-grid{grid-template-columns:1fr}
-  .hero{padding-top:110px}
-  section{padding:70px 0}
-  .nav .btn-sm{display:none}
-  .rail img{width:210px}
-  .cta-box{padding:50px 22px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media (max-width:860px){
+  .story{display:block;margin-top:44px}
+  .pin{display:none}
+  .story li{min-height:0;margin-bottom:64px}
+  .story.live li:not(.now){opacity:1}
+  .inline{display:block;height:400px;overflow:hidden;margin-top:26px;border-radius:32px;padding-top:36px;background:radial-gradient(80% 60% at 50% 100%,#D9CEFF,transparent),var(--mist)}
+  .inline.low{padding-top:0;display:flex;align-items:flex-end;padding-bottom:36px}
+  .inline .phone{width:264px;margin-inline:auto;box-shadow:0 0 0 1.5px #6F5FB5}
+  .steps{padding-bottom:0}
+  .all{padding-top:56px}
+  .all li{padding:10px 16px;font-size:.97rem}
+  .know{grid-template-columns:1fr;border-radius:32px}
+  .know .words{order:-1;padding-bottom:0}
+  .know .phone{width:264px;margin:36px 0 -62px}
 }
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+@media (max-width:560px){
+  .hero .get,.end .get{flex-direction:column;padding-inline:24px}
+  .stage{height:410px}
+  .stage .phone{width:236px}
+  .stage .side{width:196px;margin-top:64px}
+  .stage .side:first-child{margin-inline-end:-84px}.stage .side:last-child{margin-inline-start:-84px}
+  .end footer{justify-content:center}
+  .end footer span.c{margin-inline-start:0;flex-basis:100%}
+}
 </style>
 </head>
 <body>
 
-<header class="nav" id="nav">
-  <div class="wrap">
-    <a href="#" class="brand"><img src="img/icon.png" alt=""><span data-i18n="brand">بدّل</span></a>
-    <nav class="nav-links">
-      <a href="#how" data-i18n="navHow">كيف بيشتغل</a>
-      <a href="#features" data-i18n="navFeatures">المميزات</a>
-      <a href="#screens" data-i18n="navScreens">صور التطبيق</a>
-    </nav>
-    <div class="nav-actions">
-      <button class="lang" id="langBtn" type="button">English</button>
-      <a class="btn btn-grad btn-sm" href="#download" data-i18n="navGet">حمّل التطبيق</a>
-    </div>
+<section class="hero on-dark">
+  <header class="top">
+    <a class="brand" href="./"><img src="img/icon.png" alt="" width="192" height="192"><span data-t="brand">بدّل</span></a>
+    <button class="lang" id="lang" type="button">English</button>
+  </header>
+  <h1 data-t="h1">بدّل اللي عندك باللي بتحتاجه</h1>
+  <p data-t="sub">غرض مقابل غرض، مع ناس من بلدك، وبدون فلوس.</p>
+  <div class="get">
+    <a class="btn main" href="app/" data-t="open">افتح بدّل بالمتصفح</a>
+    <a class="btn alt" href="https://github.com/Abood-ALdeek/badel/raw/main/release/badel.apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg><span data-t="apk">نزّله على أندرويد</span></a>
   </div>
-</header>
-
-<section class="hero">
-  <div class="blob b1"></div><div class="blob b2"></div>
-  <div class="wrap hero-grid">
-    <div>
-      <div class="pill"><i></i><span data-i18n="pill">مجاني بالكامل · بدون إعلانات</span></div>
-      <h1 data-i18n-html="heroTitle">بدّل اللي عندك<br><em>باللي بتحتاجه</em></h1>
-      <p class="lead" data-i18n="heroLead">عندك جوال قديم، كتب خلصت منها، أو ألعاب ما حدا بيلعب فيها؟ بدل ما تضل مركونة، بدّلها بشي بتحتاجه فعلاً مع ناس ببلدك، بدون ولا قرش.</p>
-      <div class="cta-row" id="download">
-        <a class="btn btn-grad" href="app/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span data-i18n="openWeb">افتح بالمتصفح</span></a>
-        <a class="btn btn-play" href="https://play.google.com/store/apps/details?id=com.badel.app" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#34A853" d="M3.6 1.8 13.4 12 3.6 22.2c-.4-.2-.6-.6-.6-1.1V2.9c0-.5.2-.9.6-1.1z"/><path fill="#FBBC04" d="m16.8 8.6-3.4 3.4 3.4 3.4 3.9-2.2c.9-.5.9-1.8 0-2.4z"/><path fill="#EA4335" d="M13.4 12 3.6 22.2c.3.2.8.2 1.2 0l12-6.8z"/><path fill="#4285F4" d="M3.6 1.8c.4-.2.8-.2 1.2 0l12 6.8-3.4 3.4z"/></svg>
-          <span><small data-i18n="playSmall">حمّله من</small>Google Play</span>
-        </a>
-        <a class="btn btn-ghost" href="https://github.com/Abood-ALdeek/badel/raw/main/release/badel.apk">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16"/></svg>
-          <span data-i18n="apk">تحميل مباشر (APK)</span>
-        </a>
-      </div>
-      <div class="chips">
-        <div class="chip"><b>34</b><span data-i18n="chipCats">قسم</span></div>
-        <div class="chip"><b>🌍</b><span data-i18n="chipCountries">سوق لكل بلد</span></div>
-        <div class="chip"><b>💬</b><span data-i18n="chipChat">محادثة مباشرة</span></div>
-        <div class="chip"><b>ع/En</b><span data-i18n="chipLang">عربي وإنجليزي</span></div>
-      </div>
-    </div>
-    <div class="hero-visual">
-      <img class="phone p2" src="img/shot-4.webp" alt="" loading="eager">
-      <img class="phone p1" src="img/shot-1.webp" alt="" loading="eager">
-    </div>
+  <p class="note" data-t="note">معك آيفون؟ افتحه بالمتصفح. وقريباً على Google Play.</p>
+  <div class="stage">
+    <div class="phone side"><img src="img/app-browse.webp" width="760" height="1520" alt="تصفّح الأغراض"></div>
+    <div class="phone mid"><img src="img/app-home.webp" width="760" height="1520" alt="الصفحة الرئيسية لتطبيق بدّل"></div>
+    <div class="phone side"><img src="img/app-chat.webp" width="760" height="1520" alt="محادثة مع صاحب غرض"></div>
   </div>
 </section>
 
-<section id="how">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <span class="eyebrow" data-i18n="howEyebrow">ببساطة</span>
-      <h2 data-i18n="howTitle">بتبدّل بثلاث خطوات</h2>
-      <p data-i18n="howLead">ما في بيع ولا شراء. انشر غرضك، لاقي اللي بدّك إياه، واتفقوا.</p>
+<main>
+  <section class="steps">
+    <h2 data-t="steps">كيف بتبدّل أول غرض</h2>
+    <div class="story" id="story">
+      <ol>
+        <li><b>1</b><h3 data-t="s1">صوّره واكتب شو بدّك مقابله</h3><p data-t="s1p">لحد 6 صور ووصف قصير، والغرض اللي بترضى تبدّله فيه.</p><div class="inline"><div class="phone"><img src="img/app-post.webp" width="760" height="1520" loading="lazy" alt="شاشة نشر غرض"></div></div></li>
+        <li><b>2</b><h3 data-t="s2">شوف شو عند غيرك</h3><p data-t="s2p">فلتر حسب المدينة والقسم وحالة الغرض، واحفظ اللي بعجبك.</p><div class="inline"><div class="phone"><img src="img/app-browse.webp" width="760" height="1520" loading="lazy" alt="شاشة تصفّح الأغراض"></div></div></li>
+        <li><b>3</b><h3 data-t="s3">احكوا واتفقوا</h3><p data-t="s3p">راسل صاحب الغرض من جوّا التطبيق، واتفقوا وين تلتقوا.</p><div class="inline low"><div class="phone"><img src="img/app-chat.webp" width="760" height="1520" loading="lazy" alt="شاشة المحادثة"></div></div></li>
+      </ol>
+      <div class="pin" aria-hidden="true"><div class="phone"><div class="screen">
+        <img class="now" src="img/app-post.webp" width="760" height="1520" alt=""><img src="img/app-browse.webp" width="760" height="1520" alt=""><img src="img/app-chat.webp" width="760" height="1520" alt="">
+      </div></div></div>
     </div>
-    <div class="steps">
-      <div class="step reveal"><div class="num">1</div><h3 data-i18n="s1t">صوّر وانشر</h3><p data-i18n="s1p">صوّر غرضك، اكتب وصف قصير وشو بدّك مقابله. بثواني بيكون منشور.</p></div>
-      <div class="step reveal"><div class="num">2</div><h3 data-i18n="s2t">لاقي اللي بدّك إياه</h3><p data-i18n="s2p">تصفّح أغراض بلدك ومدينتك، وفلتر حسب القسم والحالة والمدينة.</p></div>
-      <div class="step reveal"><div class="num">3</div><h3 data-i18n="s3t">احكي وبدّل</h3><p data-i18n="s3p">راسل صاحب الغرض مباشرة، اتفقوا على التبديل، والتقوا بمكان عام.</p></div>
-    </div>
-  </div>
-</section>
+  </section>
 
-<section class="features" id="features">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <span class="eyebrow" data-i18n="featEyebrow">ليش بدّل؟</span>
-      <h2 data-i18n="featTitle">كل اللي بتحتاجه لتبديل سهل وآمن</h2>
-    </div>
-    <div class="feat-grid">
-      <div class="feat reveal"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="4"/></svg></div><h3 data-i18n="f1t">نشر بثواني</h3><p data-i18n="f1p">لحد 6 صور لكل غرض، وبنصغّرهم تلقائياً عشان يرفعوا بسرعة.</p></div>
-      <div class="feat reveal"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></div><h3 data-i18n="f2t">سوق لكل بلد</h3><p data-i18n="f2p">بتشوف بس أغراض بلدك ومدينتك، فالتبديل دايماً قريب منك.</p></div>
-      <div class="feat reveal"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></div><h3 data-i18n="f3t">محادثة مباشرة</h3><p data-i18n="f3p">احكي مع صاحب الغرض جوّا التطبيق، بدون ما تعطي رقمك لحدا.</p></div>
-      <div class="feat reveal"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg></div><h3 data-i18n="f4t">34 قسم</h3><p data-i18n="f4p">هواتف، إلكترونيات، سيارات، أثاث، ملابس، كتب، ألعاب وأكثر.</p></div>
-      <div class="feat reveal"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.4-9.3-9A5.2 5.2 0 0 1 12 6.3 5.2 5.2 0 0 1 21.3 12C19 16.6 12 21 12 21z"/></svg></div><h3 data-i18n="f5t">احفظ اللي عجبك</h3><p data-i18n="f5p">حط قلب على أي غرض وارجعله بعدين من صفحة المحفوظة.</p></div>
-      <div class="feat reveal"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></div><h3 data-i18n="f6t">آمن</h3><p data-i18n="f6p">بلّغ عن أي منشور مخالف واحظر أي مستخدم بكبسة وحدة.</p></div>
-    </div>
-  </div>
-</section>
+  <section class="all">
+    <h2 data-t="all">33 قسم للتبديل</h2>
+    <p data-t="allp">أكيد عندك شي بواحد منهم.</p>
+    <ul id="cats"></ul>
+  </section>
 
-<section class="shots" id="screens">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <span class="eyebrow" data-i18n="shotsEyebrow">من جوّا التطبيق</span>
-      <h2 data-i18n="shotsTitle">تصميم مرتب وسهل</h2>
+  <section class="know">
+    <div class="phone"><img src="img/app-item.webp" width="760" height="1520" loading="lazy" alt="صفحة غرض وفيها تنبيه: التقوا بمكان عام وافحص الغرض قبل التبديل"></div>
+    <div class="words">
+      <h2 data-t="know">بدّل وإنت مرتاح</h2>
+      <dl>
+        <dt data-t="k1">مجاني وبدون إعلانات</dt><dd data-t="k1p">ما في دفع بالتطبيق. التبديل غرض مقابل غرض.</dd>
+        <dt data-t="k2">أغراض من بلدك بس</dt><dd data-t="k2p">عشان تقدروا تلتقوا وتبدّلوا بالإيد.</dd>
+        <dt data-t="k3">رقمك بضل معك</dt><dd data-t="k3p">المحادثة جوّا التطبيق، وما في داعي تعطي رقمك.</dd>
+        <dt data-t="k4">حدا ضايقك؟</dt><dd data-t="k4p">بلّغ عن الغرض أو احظر صاحبه، وما بتعود تشوف أغراضه.</dd>
+      </dl>
     </div>
-  </div>
-  <div class="rail" id="rail">
-    <img src="img/shot-1.webp" alt="" loading="lazy"><img src="img/shot-2.webp" alt="" loading="lazy"><img src="img/shot-3.webp" alt="" loading="lazy"><img src="img/shot-4.webp" alt="" loading="lazy"><img src="img/shot-5.webp" alt="" loading="lazy"><img src="img/shot-6.webp" alt="" loading="lazy"><img src="img/shot-7.webp" alt="" loading="lazy">
-  </div>
-  <div class="rail-ctrl">
-    <button type="button" id="prev" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></button>
-    <button type="button" id="next" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
-  </div>
-</section>
+  </section>
+</main>
 
-<section style="padding-top:20px">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <span class="eyebrow" data-i18n="catsEyebrow">شو بتقدر تبدّل؟</span>
-      <h2 data-i18n="catsTitle">تقريباً أي شي</h2>
-    </div>
-    <div class="cats reveal" id="cats"></div>
+<section class="end on-dark">
+  <img src="img/icon.png" alt="" width="192" height="192">
+  <h2 data-t="end">شو في عندك مركون بالبيت؟</h2>
+  <div class="get">
+    <a class="btn main" href="app/" data-t="open">افتح بدّل بالمتصفح</a>
+    <a class="btn alt" href="https://github.com/Abood-ALdeek/badel/raw/main/release/badel.apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg><span data-t="apk">نزّله على أندرويد</span></a>
   </div>
+  <footer>
+    <a href="privacy.html" data-t="privacy">سياسة الخصوصية</a>
+    <a href="delete-account.html" data-t="del">حذف الحساب</a>
+    <a href="mailto:abood.aldeek0@gmail.com" data-t="contact">راسلنا</a>
+    <span class="c">© <span id="yr">2026</span> <span data-t="brand">بدّل</span></span>
+  </footer>
 </section>
-
-<section class="cta">
-  <div class="wrap">
-    <div class="cta-box reveal">
-      <h2 data-i18n="ctaTitle">جاهز تبدّل أول غرض؟</h2>
-      <p data-i18n="ctaLead">حمّل بدّل مجاناً، وخلّي أغراضك اللي ما بتستعملها تفيد غيرك.</p>
-      <div class="cta-row">
-        <a class="btn btn-grad" href="app/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span data-i18n="openWeb">افتح بالمتصفح</span></a>
-        <a class="btn btn-play" href="https://play.google.com/store/apps/details?id=com.badel.app" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#34A853" d="M3.6 1.8 13.4 12 3.6 22.2c-.4-.2-.6-.6-.6-1.1V2.9c0-.5.2-.9.6-1.1z"/><path fill="#FBBC04" d="m16.8 8.6-3.4 3.4 3.4 3.4 3.9-2.2c.9-.5.9-1.8 0-2.4z"/><path fill="#EA4335" d="M13.4 12 3.6 22.2c.3.2.8.2 1.2 0l12-6.8z"/><path fill="#4285F4" d="M3.6 1.8c.4-.2.8-.2 1.2 0l12 6.8-3.4 3.4z"/></svg>
-          <span><small data-i18n="playSmall">حمّله من</small>Google Play</span>
-        </a>
-        <a class="btn btn-ghost" href="https://github.com/Abood-ALdeek/badel/raw/main/release/badel.apk"><span data-i18n="apk">تحميل مباشر (APK)</span></a>
-      </div>
-    </div>
-  </div>
-</section>
-
-<footer>
-  <div class="wrap">
-    <div class="foot">
-      <a href="#" class="brand"><img src="img/icon.png" alt=""><span data-i18n="brand">بدّل</span></a>
-      <div class="foot-links">
-        <a href="privacy.html" data-i18n="privacy">سياسة الخصوصية</a>
-        <a href="delete-account.html" data-i18n="delete">حذف الحساب</a>
-        <a href="mailto:abood.aldeek0@gmail.com" data-i18n="contact">تواصل معنا</a>
-      </div>
-    </div>
-    <div class="copy">© <span id="yr"></span> <span data-i18n="copy">بدّل. كل الحقوق محفوظة.</span></div>
-  </div>
-</footer>
 
 <script>
-const T={
- en:{brand:"Badel",navHow:"How it works",navFeatures:"Features",navScreens:"Screenshots",navGet:"Get the app",
-  pill:"Completely free · No ads",heroTitle:"Swap what you have<br><em>for what you need</em>",
-  heroLead:"Got an old phone, books you've finished, or toys nobody plays with? Instead of leaving them in a corner, swap them with people in your country for something you actually need — without spending a penny.",
-  playSmall:"GET IT ON",openWeb:"Open in browser",apk:"Direct download (APK)",chipCats:"categories",chipCountries:"A market per country",chipChat:"Direct chat",chipLang:"Arabic & English",
-  howEyebrow:"Simple",howTitle:"Swap in three steps",howLead:"No buying, no selling. Post your item, find what you need, and agree.",
-  s1t:"Snap & post",s1p:"Take a photo, add a short description and what you want in return. It's live in seconds.",
-  s2t:"Find what you need",s2p:"Browse items in your country and city, and filter by category, condition and city.",
-  s3t:"Chat & swap",s3p:"Message the owner directly, agree on the swap, and meet in a public place.",
-  featEyebrow:"Why Badel?",featTitle:"Everything you need for an easy, safe swap",
-  f1t:"Post in seconds",f1p:"Up to 6 photos per item, shrunk automatically so they upload fast.",
-  f2t:"A market per country",f2p:"You only see items in your country and city, so a swap is always close by.",
-  f3t:"Direct chat",f3p:"Talk to the owner inside the app without giving anyone your number.",
-  f4t:"34 categories",f4p:"Phones, electronics, cars, furniture, clothes, books, toys and more.",
-  f5t:"Save what you like",f5p:"Heart any item and come back to it later from your saved list.",
-  f6t:"Safe",f6p:"Report any post that breaks the rules and block any user in one tap.",
-  shotsEyebrow:"Inside the app",shotsTitle:"Clean and easy design",catsEyebrow:"What can you swap?",catsTitle:"Almost anything",
-  ctaTitle:"Ready for your first swap?",ctaLead:"Download Badel for free and let the things you don't use help someone else.",
-  privacy:"Privacy policy",delete:"Delete account",contact:"Contact us",copy:"Badel. All rights reserved.",lang:"العربية",
-  cats:["Phones","Electronics","Computers & laptops","Video games","Cameras","Cars","Bikes & scooters","Furniture","Home & kitchen","Clothes","Shoes & bags","Watches & jewelry","Books","Toys","Kids & baby","Sports","Music","Tools","Garden","Collectibles"]},
- ar:{lang:"English",
-  cats:["هواتف","إلكترونيات","كمبيوتر ولابتوب","ألعاب فيديو","كاميرات","سيارات","دراجات وسكوترات","أثاث","البيت والمطبخ","ملابس","أحذية وشنط","ساعات ومجوهرات","كتب","ألعاب أطفال","مستلزمات الأطفال","رياضة","آلات موسيقية","عدّة وأدوات","حديقة","مقتنيات"]}
-};
-// Arabic text comes from the page itself, so save it before switching.
-document.querySelectorAll('[data-i18n]').forEach(e=>{T.ar[e.dataset.i18n]=e.textContent});
-document.querySelectorAll('[data-i18n-html]').forEach(e=>{T.ar[e.dataset.i18nHtml]=e.innerHTML});
-const titles={ar:document.title,en:"Badel — Swap your stuff for free"};
+const EN={brand:'Badel',h1:'Swap what you have for what you need',sub:'One thing for another, with people in your country, without money.',
+ open:'Open Badel in your browser',apk:'Download for Android',note:'On iPhone? Open it in your browser. Coming soon to Google Play.',
+ steps:'How your first swap goes',s1:'Photograph it and say what you want for it',s1p:'Up to 6 photos, a short description, and what you’d take in return.',
+ s2:'See what others have',s2p:'Filter by city, category and condition, and save the ones you like.',
+ s3:'Talk and agree',s3p:'Message the owner inside the app and decide where to meet.',
+ all:'33 categories to swap in',allp:'You own something in at least one of them.',know:'Swap with peace of mind',
+ k1:'Free, with no ads',k1p:'There’s nothing to pay in the app. You trade one thing for another.',
+ k2:'Only items from your country',k2p:'So you can meet and swap in person.',
+ k3:'Your number stays yours',k3p:'You chat inside the app, so there’s no need to share it.',
+ k4:'Someone bothering you?',k4p:'Report the item or block its owner, and you won’t see their items again.',
+ end:'What’s sitting unused at your place?',privacy:'Privacy policy',del:'Delete account',contact:'Email us'};
+const cats={
+ ar:['هواتف وإكسسوارات','إلكترونيات','كمبيوتر ولابتوب','ألعاب فيديو','تابلت وآيباد','كاميرات وتصوير','شاشات وصوتيات','أجهزة كهربائية','المطبخ والبيت','أثاث','ديكور وإنارة','نباتات وحدائق','عِدّة وأدوات','سيارات','قطع ولوازم سيارات','دراجات وسكوترات','ملابس رجالية','أزياء نسائية','أحذية وشنط','ساعات ومجوهرات','عطور وعناية','ألعاب أطفال','مستلزمات مواليد','كتب وروايات','قرطاسية ومكتب','آلات موسيقية','رياضة وكرة','أجهزة لياقة','حيوانات أليفة','فنون وأشغال يدوية','تحف ومقتنيات','قسائم وتذاكر','أشياء أخرى'],
+ en:['Phones & accessories','Electronics','Computers & laptops','Video games','Tablets & iPads','Cameras & photo','Screens & audio','Home appliances','Kitchen & home','Furniture','Decor & lighting','Plants & garden','Tools & DIY','Cars','Car parts & extras','Bikes & scooters','Men’s clothing','Women’s fashion','Shoes & bags','Watches & jewelry','Perfume & care','Toys & kids','Baby gear','Books & novels','School & office','Musical instruments','Sports & football','Fitness gear','Pets & supplies','Art & handmade','Antiques & collectibles','Vouchers & tickets','Other things']};
+const colors=["5B5BF6","3B82F6","2563EB","8B5CF6","7C3AED","0EA5E9","4F46E5","0D9488","059669","0F766E","14B8A6","16A34A","64748B","E11D48","BE123C","F43F5E","6366F1","DB2777","C026D3","9333EA","EC4899","FB7185","F472B6","0891B2","0284C7","7E22CE","22C55E","15803D","A16207","D946EF","B45309","0E7490","64748B"];
+const $=id=>document.getElementById(id),root=document.documentElement;
+const texts=[...document.querySelectorAll('[data-t]')],AR={};
+texts.forEach(e=>AR[e.dataset.t]=e.textContent);   // The Arabic lives in the page itself.
+let lang;
 function setLang(l){
-  const d=T[l];document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';document.title=titles[l];
-  document.querySelectorAll('[data-i18n]').forEach(e=>{const v=d[e.dataset.i18n];if(v!=null)e.textContent=v});
-  document.querySelectorAll('[data-i18n-html]').forEach(e=>{const v=d[e.dataset.i18nHtml];if(v!=null)e.innerHTML=v});
-  document.getElementById('langBtn').textContent=d.lang;
-  document.getElementById('cats').innerHTML=d.cats.map(c=>'<span>'+c+'</span>').join('');
+  lang=l;root.lang=l;root.dir=l==='ar'?'rtl':'ltr';
+  document.title=l==='ar'?'بدّل: بدّل اللي عندك باللي بتحتاجه':'Badel: swap what you have for what you need';
+  const d=l==='ar'?AR:EN;texts.forEach(e=>e.textContent=d[e.dataset.t]);
+  $('lang').textContent=l==='ar'?'English':'العربية';$('lang').lang=l==='ar'?'en':'ar';
+  $('cats').replaceChildren(...cats[l].map((c,i)=>{const e=document.createElement('li');e.textContent=c;e.style.setProperty('--c','#'+colors[i]);return e}));
   try{localStorage.setItem('badel-lang',l)}catch(_){}
 }
-const q=new URLSearchParams(location.search).get('lang');
-let saved=null;try{saved=localStorage.getItem('badel-lang')}catch(_){}
-let lang=q||saved||((navigator.language||'').startsWith('ar')?'ar':'en');
-if(!T[lang])lang='ar';
-setLang(lang);
-document.getElementById('langBtn').onclick=()=>{lang=lang==='ar'?'en':'ar';setLang(lang)};
-document.getElementById('yr').textContent=new Date().getFullYear();
-const nav=document.getElementById('nav');
-addEventListener('scroll',()=>nav.classList.toggle('scrolled',scrollY>30),{passive:true});
-const rail=document.getElementById('rail');
-const step=()=>(rail.querySelector('img').offsetWidth+22)*(document.dir==='rtl'?-1:1);
-document.getElementById('next').onclick=()=>rail.scrollBy({left:step(),behavior:'smooth'});
-document.getElementById('prev').onclick=()=>rail.scrollBy({left:-step(),behavior:'smooth'});
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
-document.querySelectorAll('.reveal').forEach(e=>io.observe(e));
+const asked=new URLSearchParams(location.search).get('lang');let saved;try{saved=localStorage.getItem('badel-lang')}catch(_){}
+setLang([asked,saved].find(l=>l==='ar'||l==='en')||((navigator.language||'').startsWith('ar')?'ar':'en'));
+$('lang').onclick=()=>setLang(lang==='ar'?'en':'ar');
+$('yr').textContent=new Date().getFullYear();
+
+// The pinned phone shows the screen of the step in the middle of the window.
+const steps=[...document.querySelectorAll('#story li')],shots=[...document.querySelectorAll('.pin img')];
+const show=i=>[steps,shots].forEach(a=>a.forEach((e,j)=>e.classList.toggle('now',i===j)));
+$('story').classList.add('live');show(0);
+const seen=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)show(steps.indexOf(e.target))}),{rootMargin:'-50% 0px -50% 0px'});
+steps.forEach(e=>seen.observe(e));
 </script>
 </body>
 </html>
