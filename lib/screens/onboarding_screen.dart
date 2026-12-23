@@ -7,6 +7,7 @@ import '../widgets/ui.dart';
 import 'auth_screen.dart';
 import 'home_shell.dart';
 import '../widgets/motion.dart';
+import '../widgets/layout.dart';
 
 /// Three welcome pages shown on the first launch.
 class OnboardingScreen extends StatefulWidget {
@@ -113,7 +114,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               ],
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(24, 26, 24, 8),
+              padding: EdgeInsets.fromLTRB(
+                sidePad(context, max: 420, min: 24),
+                26,
+                sidePad(context, max: 420, min: 24),
+                8,
+              ),
               child: GradientButton(
                 label: last ? s.getStarted : s.next,
                 icon: last ? Icons.rocket_launch_rounded : null,

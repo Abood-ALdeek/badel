@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/strings.dart';
 import '../main.dart';
 import '../theme.dart';
+import '../widgets/app_logo.dart';
 import '../widgets/motion.dart';
 import '../widgets/ui.dart';
 import 'auth_screen.dart';
@@ -15,6 +16,7 @@ import 'post_item_screen.dart';
 import 'profile_screen.dart';
 import 'saved_screen.dart';
 import '../widgets/app_icons.dart';
+import '../widgets/layout.dart';
 
 /// Main screen with the bottom bar: Home, Saved, Post (+), Chats, Profile.
 class HomeShell extends StatefulWidget {
@@ -70,6 +72,7 @@ class _HomeShellState extends State<HomeShell> {
   @override
   Widget build(BuildContext context) {
     final repo = context.repo;
+    final wide = isWide(context);
     return ListenableBuilder(
       listenable: repo,
       builder: (context, _) {
@@ -92,11 +95,22 @@ class _HomeShellState extends State<HomeShell> {
             // and slides in softly.
             body: AnnotatedRegion<SystemUiOverlayStyle>(
               value: darkBars,
-              child: Stack(
-                children: [for (var i = 0; i < pages.length; i++) _TabPage(active: i == _tab, child: pages[i])],
+              child: Row(
+                children: [
+                  if (wide) _SideBar(index: _tab, unread: repo.unreadTotal, onTap: _select, onPost: _post),
+                  Expanded(
+                    // Keeps the tabs alive when the side menu comes or goes.
+                    key: const ValueKey('tabs'),
+                    child: Stack(
+                      children: [for (var i = 0; i < pages.length; i++) _TabPage(active: i == _tab, child: pages[i])],
+                    ),
+                  ),
+                ],
               ),
             ),
-            bottomNavigationBar: _BottomBar(index: _tab, unread: repo.unreadTotal, onTap: _select, onPost: _post),
+            bottomNavigationBar: wide
+                ? null
+                : _BottomBar(index: _tab, unread: repo.unreadTotal, onTap: _select, onPost: _post),
           ),
         );
       },
@@ -193,6 +207,78 @@ class _ExitDialog extends StatelessWidget {
   }
 }
 
+/// The four tabs: icon, filled icon, label, badge.
+List<(IconData, IconData, String, int)> _navItems(S s, int unread) => [
+  (AppIcons.home, AppIcons.homeOn, s.navHome, 0),
+  (AppIcons.saved, AppIcons.savedOn, s.navSaved, 0),
+  (AppIcons.chats, AppIcons.chatsOn, s.navChats, unread),
+  (AppIcons.profile, AppIcons.profileOn, s.navProfile, 0),
+];
+
+/// Menu beside the content on computer-sized windows.
+class _SideBar extends StatelessWidget {
+  const _SideBar({required this.index, required this.unread, required this.onTap, required this.onPost});
+
+  final int index;
+  final int unread;
+  final ValueChanged<int> onTap;
+  final VoidCallback onPost;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = S.of(context);
+    final items = _navItems(s, unread);
+    return Material(
+      color: Colors.white,
+      child: SafeArea(
+        child: SizedBox(
+          width: 232,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 22, 16, 22),
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                child: Row(
+                  children: [
+                    const AppLogo(size: 40),
+                    const SizedBox(width: 10),
+                    Text(s.appName, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 26),
+              for (final (i, item) in items.indexed)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: ListTile(
+                    selected: i == index,
+                    selectedTileColor: AppColors.mint,
+                    selectedColor: AppColors.primary,
+                    iconColor: AppColors.muted,
+                    textColor: AppColors.muted,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 14),
+                    onTap: () => onTap(i),
+                    leading: Icon(i == index ? item.$2 : item.$1, size: 24),
+                    title: Text(
+                      item.$3,
+                      style: TextStyle(fontSize: 15, fontWeight: i == index ? FontWeight.w800 : FontWeight.w600),
+                    ),
+                    trailing: item.$4 > 0
+                        ? Badge(backgroundColor: AppColors.coral, label: Text(item.$4 > 9 ? '9+' : '${item.$4}'))
+                        : null,
+                  ),
+                ),
+              const SizedBox(height: 16),
+              GradientButton(label: s.postNow, icon: Icons.add_rounded, shine: false, onPressed: onPost),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _BottomBar extends StatelessWidget {
   const _BottomBar({required this.index, required this.unread, required this.onTap, required this.onPost});
 
@@ -205,12 +291,8 @@ class _BottomBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = S.of(context);
     final bottom = MediaQuery.paddingOf(context).bottom;
-    final items = [
-      (AppIcons.home, AppIcons.homeOn, s.navHome, 0),
-      (AppIcons.saved, AppIcons.savedOn, s.navSaved, 0),
-      (AppIcons.chats, AppIcons.chatsOn, s.navChats, unread),
-      (AppIcons.profile, AppIcons.profileOn, s.navProfile, 0),
-    ];
+    final side = sidePad(context, max: 560, min: 14);
+    final items = _navItems(s, unread);
     Widget nav(int i) => _NavItem(
       icon: items[i].$1,
       active: items[i].$2,
@@ -220,7 +302,7 @@ class _BottomBar extends StatelessWidget {
       onTap: () => onTap(i),
     );
     return Padding(
-      padding: EdgeInsets.fromLTRB(14, 0, 14, bottom + 10),
+      padding: EdgeInsets.fromLTRB(side, 0, side, bottom + 10),
       child: Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(28),

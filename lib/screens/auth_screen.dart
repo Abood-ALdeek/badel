@@ -9,6 +9,7 @@ import '../widgets/motion.dart';
 import '../widgets/ui.dart';
 import '../widgets/geo_pickers.dart';
 import 'verify_code_screen.dart';
+import '../widgets/layout.dart';
 
 /// Log in or create an account. Closes itself after success.
 class AuthScreen extends StatefulWidget {
@@ -114,6 +115,7 @@ class _AuthScreenState extends State<AuthScreen> {
   Widget build(BuildContext context) {
     final s = S.of(context);
     final top = MediaQuery.paddingOf(context).top;
+    final side = sidePad(context, max: 440, min: 24);
     return Scaffold(
       backgroundColor: Colors.white,
       body: Stack(
@@ -182,7 +184,7 @@ class _AuthScreenState extends State<AuthScreen> {
                 Transform.translate(
                   offset: const Offset(0, -24),
                   child: Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 24),
+                    margin: EdgeInsets.symmetric(horizontal: side),
                     padding: const EdgeInsets.all(5),
                     decoration: BoxDecoration(
                       color: Colors.white,
@@ -212,7 +214,7 @@ class _AuthScreenState extends State<AuthScreen> {
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+                  padding: EdgeInsets.fromLTRB(side, 0, side, 24),
                   child: Form(
                     key: _form,
                     child: AnimatedSize(

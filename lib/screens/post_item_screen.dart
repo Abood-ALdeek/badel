@@ -13,6 +13,7 @@ import '../widgets/motion.dart';
 import '../widgets/ui.dart';
 import '../widgets/geo_pickers.dart';
 import '../data/photo_compress.dart';
+import '../widgets/layout.dart';
 
 /// Post a new item or edit one of yours.
 class PostItemScreen extends StatefulWidget {
@@ -211,7 +212,7 @@ class _PostItemScreenState extends State<PostItemScreen> {
         body: Form(
           key: _form,
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 30),
+            padding: EdgeInsets.fromLTRB(sidePad(context), 4, sidePad(context), 30),
             children: [
               _Section(
                 icon: Icons.photo_library_rounded,
@@ -370,7 +371,12 @@ class _PostItemScreenState extends State<PostItemScreen> {
           ),
         ),
         bottomNavigationBar: Container(
-          padding: EdgeInsets.fromLTRB(20, 12, 20, 12 + MediaQuery.paddingOf(context).bottom),
+          padding: EdgeInsets.fromLTRB(
+            sidePad(context),
+            12,
+            sidePad(context),
+            12 + MediaQuery.paddingOf(context).bottom,
+          ),
           decoration: BoxDecoration(
             color: Colors.white,
             boxShadow: [

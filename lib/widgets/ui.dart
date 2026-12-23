@@ -16,6 +16,7 @@ import '../theme.dart';
 import 'motion.dart';
 import '../config.dart';
 import 'app_icons.dart';
+import 'layout.dart';
 
 /// Shows a photo from a URL, from memory (demo mode), or the category art
 /// when there is no photo.
@@ -593,12 +594,7 @@ class _Pill extends StatelessWidget {
 
 /// Grid of items with the standard spacing.
 SliverGrid itemGrid(List<Item> items, void Function(Item) onTap, {bool showFavorite = true}) => SliverGrid(
-  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-    crossAxisCount: 2,
-    mainAxisSpacing: 14,
-    crossAxisSpacing: 14,
-    childAspectRatio: 0.60,
-  ),
+  gridDelegate: const ItemGridDelegate(),
   delegate: SliverChildBuilderDelegate(
     (context, i) => AppearIn(
       index: i,
@@ -616,12 +612,7 @@ class ShimmerGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SliverGrid(
-    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-      crossAxisCount: 2,
-      mainAxisSpacing: 14,
-      crossAxisSpacing: 14,
-      childAspectRatio: 0.60,
-    ),
+    gridDelegate: const ItemGridDelegate(),
     delegate: SliverChildBuilderDelegate((_, _) => const Shimmer(radius: 22), childCount: count),
   );
 }

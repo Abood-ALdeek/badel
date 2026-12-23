@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -10,6 +11,7 @@ import '../theme.dart';
 import '../widgets/ui.dart';
 import 'item_screen.dart';
 import 'user_screen.dart';
+import '../widgets/layout.dart';
 
 /// Private live chat about one item.
 class ChatScreen extends StatefulWidget {
@@ -175,7 +177,10 @@ class _ChatScreenState extends State<ChatScreen> {
                 ? const Center(child: CircularProgressIndicator(strokeWidth: 2.5))
                 : messages.isEmpty
                 ? _EmptyChat(onPick: _send)
-                : _MessageList(messages: messages, me: me),
+                : MaxWidth(
+                    width: 860,
+                    child: _MessageList(messages: messages, me: me),
+                  ),
           ),
           if (other != null && _repo.isBlocked(other.id))
             Container(
@@ -461,7 +466,7 @@ class _Bubble extends StatelessWidget {
           crossAxisAlignment: mine ? CrossAxisAlignment.end : CrossAxisAlignment.start,
           children: [
             ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.76),
+              constraints: BoxConstraints(maxWidth: math.min(520, MediaQuery.sizeOf(context).width * 0.76)),
               child: Container(
                 padding: const EdgeInsets.fromLTRB(14, 9, 14, 7),
                 decoration: BoxDecoration(
@@ -531,8 +536,9 @@ class _Composer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
+    final side = sidePad(context, max: 836, min: 12);
     return Container(
-      padding: EdgeInsets.fromLTRB(12, 10, 12, 10 + MediaQuery.paddingOf(context).bottom),
+      padding: EdgeInsets.fromLTRB(side, 10, side, 10 + MediaQuery.paddingOf(context).bottom),
       decoration: BoxDecoration(
         color: Colors.white,
         boxShadow: [

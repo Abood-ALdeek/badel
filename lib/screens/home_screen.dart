@@ -16,6 +16,7 @@ import 'item_screen.dart';
 import '../data/geo.dart';
 import '../widgets/geo_pickers.dart';
 import '../widgets/app_icons.dart';
+import '../widgets/layout.dart';
 
 /// Feed of items with search, categories and filters.
 class HomeScreen extends StatefulWidget {
@@ -177,7 +178,7 @@ class _HomeScreenState extends State<HomeScreen> {
         _feed(context, s, repo, filtering),
         PositionedDirectional(
           end: 18,
-          bottom: 112 + MediaQuery.paddingOf(context).bottom,
+          bottom: (isWide(context) ? 28 : 112) + MediaQuery.paddingOf(context).bottom,
           child: AnimatedScale(
             scale: _showTop ? 1 : 0,
             duration: const Duration(milliseconds: 300),
@@ -353,6 +354,29 @@ class _Header extends StatelessWidget {
     final s = S.of(context);
     final repo = context.repo;
     final top = MediaQuery.paddingOf(context).top;
+    // The side menu already shows the logo and name.
+    final wide = isWide(context);
+    final language = Material(
+      color: Colors.white.withValues(alpha: 0.15),
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: context.settings.toggleLanguage,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          child: Row(
+            children: [
+              const Icon(Icons.translate_rounded, color: Colors.white, size: 17),
+              const SizedBox(width: 6),
+              Text(
+                s.languageButton,
+                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
     return ClipRRect(
       borderRadius: const BorderRadius.vertical(bottom: Radius.circular(34)),
       child: DecoratedBox(
@@ -373,43 +397,20 @@ class _Header extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    children: [
-                      const AppLogo(size: 40),
-                      const SizedBox(width: 10),
-                      Text(
-                        s.appName,
-                        style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w900),
-                      ),
-                      const Spacer(),
-                      Material(
-                        color: Colors.white.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(14),
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(14),
-                          onTap: context.settings.toggleLanguage,
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                            child: Row(
-                              children: [
-                                const Icon(Icons.translate_rounded, color: Colors.white, size: 17),
-                                const SizedBox(width: 6),
-                                Text(
-                                  s.languageButton,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 13,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
+                  if (!wide)
+                    Row(
+                      children: [
+                        const AppLogo(size: 40),
+                        const SizedBox(width: 10),
+                        Text(
+                          s.appName,
+                          style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w900),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 20),
+                        const Spacer(),
+                        language,
+                      ],
+                    ),
+                  SizedBox(height: wide ? 6 : 20),
                   ListenableBuilder(
                     listenable: repo,
                     builder: (context, _) {
@@ -442,6 +443,7 @@ class _Header extends StatelessWidget {
                               },
                             ),
                           ),
+                          if (wide) ...[const SizedBox(width: 8), language],
                         ],
                       );
                     },

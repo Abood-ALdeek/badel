@@ -9,6 +9,7 @@ import '../main.dart';
 import '../theme.dart';
 import '../widgets/motion.dart';
 import '../widgets/ui.dart';
+import '../widgets/layout.dart';
 
 /// "Type the 6-digit code we emailed you". Pops with true once the account is
 /// confirmed and signed in.
@@ -143,6 +144,7 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> with WidgetsBinding
   Widget build(BuildContext context) {
     final s = S.of(context);
     final top = MediaQuery.paddingOf(context).top;
+    final side = sidePad(context, max: 440, min: 24);
     return Scaffold(
       backgroundColor: Colors.white,
       body: Stack(
@@ -202,7 +204,7 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> with WidgetsBinding
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 30, 24, 24),
+                  padding: EdgeInsets.fromLTRB(side, 30, side, 24),
                   child: Column(
                     children: [
                       _CodeBoxes(

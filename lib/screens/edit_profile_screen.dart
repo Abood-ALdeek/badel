@@ -12,6 +12,7 @@ import '../widgets/ui.dart';
 import '../widgets/geo_pickers.dart';
 import '../data/photo_compress.dart';
 import 'avatar_crop_screen.dart';
+import '../widgets/layout.dart';
 
 /// Change name, photo, city, bio and phone.
 class EditProfileScreen extends StatefulWidget {
@@ -95,7 +96,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       body: Form(
         key: _form,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 30),
+          padding: EdgeInsets.fromLTRB(sidePad(context, max: 560), 8, sidePad(context, max: 560), 30),
           children: [
             Center(
               child: GestureDetector(
@@ -175,7 +176,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         ),
       ),
       bottomNavigationBar: Padding(
-        padding: EdgeInsets.fromLTRB(20, 10, 20, 12 + MediaQuery.paddingOf(context).bottom),
+        padding: EdgeInsets.fromLTRB(
+          sidePad(context, max: 560),
+          10,
+          sidePad(context, max: 560),
+          12 + MediaQuery.paddingOf(context).bottom,
+        ),
         child: GradientButton(label: s.saveChanges, icon: Icons.check_rounded, loading: _busy, onPressed: _save),
       ),
     );

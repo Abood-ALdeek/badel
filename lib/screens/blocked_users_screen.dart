@@ -6,6 +6,7 @@ import '../main.dart';
 import '../models/models.dart';
 import '../theme.dart';
 import '../widgets/ui.dart';
+import '../widgets/layout.dart';
 
 /// People you blocked, each with an Unblock button.
 class BlockedUsersScreen extends StatefulWidget {
@@ -62,7 +63,7 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
               child: EmptyState(icon: Icons.sentiment_satisfied_rounded, title: s.noBlocked, body: ''),
             )
           : ListView.separated(
-              padding: const EdgeInsets.all(20),
+              padding: EdgeInsets.symmetric(horizontal: sidePad(context), vertical: 20),
               itemCount: people.length,
               separatorBuilder: (_, _) => const SizedBox(height: 10),
               itemBuilder: (context, i) {

@@ -135,6 +135,7 @@ ThemeData buildTheme() {
       backgroundColor: Colors.white,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      constraints: const BoxConstraints(minWidth: 280, maxWidth: 440),
     ),
     pageTransitionsTheme: const PageTransitionsTheme(
       // New pages rise in over a page that stays still (nothing below moves).

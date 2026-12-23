@@ -14,7 +14,6 @@ import 'data/supabase_repository.dart';
 import 'screens/splash_screen.dart';
 import 'settings.dart';
 import 'theme.dart';
-import 'widgets/wide_frame.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -125,7 +124,7 @@ class BadelApp extends StatelessWidget {
             final mq = MediaQuery.of(context);
             return MediaQuery(
               data: mq.copyWith(textScaler: mq.textScaler.clamp(maxScaleFactor: 1.15)),
-              child: WideFrame(child: child!),
+              child: child!,
             );
           },
           home: const SplashScreen(),

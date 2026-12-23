@@ -16,6 +16,7 @@ import 'chat_screen.dart';
 import 'post_item_screen.dart';
 import 'user_screen.dart';
 import '../widgets/app_icons.dart';
+import '../widgets/layout.dart';
 
 /// Opens an item. On close the page eases down a little and fades out,
 /// while the list underneath stays perfectly still.
@@ -57,6 +58,9 @@ class _ItemScreenState extends State<ItemScreen> {
   final _scroll = ScrollController();
   bool _collapsed = false; // photo scrolled away: dark status bar icons
 
+  /// Keeps the current photo when the window changes layout.
+  final _pagerKey = GlobalKey();
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -77,7 +81,7 @@ class _ItemScreenState extends State<ItemScreen> {
   }
 
   void _onScroll() {
-    final c = _scroll.offset > MediaQuery.sizeOf(context).width * 0.95 - kToolbarHeight - 40;
+    final c = _scroll.offset > _photoHeight(context) - kToolbarHeight - 40;
     if (c != _collapsed) setState(() => _collapsed = c);
   }
 
@@ -260,349 +264,397 @@ class _ItemScreenState extends State<ItemScreen> {
     }
     final item = _item;
     final cat = categoryById(item.category);
-    final width = MediaQuery.sizeOf(context).width;
     final photoCount = item.images.isEmpty ? 1 : item.images.length;
     return ListenableBuilder(
       listenable: context.repo,
-      builder: (context, _) => Scaffold(
-        backgroundColor: Colors.white,
-        body: CustomScrollView(
-          controller: _scroll,
-          slivers: [
-            SliverAppBar(
-              expandedHeight: width * 0.95,
-              systemOverlayStyle: _collapsed ? darkBars : lightBars,
-              pinned: true,
-              stretch: true,
-              backgroundColor: Colors.white,
-              surfaceTintColor: Colors.transparent,
-              automaticallyImplyLeading: false,
-              titleSpacing: 12,
-              title: Row(
-                children: [
-                  RoundIconButton(icon: Icons.arrow_back_rounded, onTap: () => Navigator.of(context).pop()),
-                  const Spacer(),
-                  RoundIconButton(icon: Icons.ios_share_rounded, onTap: _share),
-                  const SizedBox(width: 8),
-                  if (!_mine) ...[FavoriteButton(item: item, size: 42), const SizedBox(width: 8)],
-                  _MoreMenu(mine: _mine, onEdit: _edit, onDelete: _delete, onReport: _report, onBlock: _block),
-                ],
+      builder: (context, _) {
+        final buttons = Row(
+          children: [
+            RoundIconButton(icon: Icons.arrow_back_rounded, onTap: () => Navigator.of(context).pop()),
+            const Spacer(),
+            RoundIconButton(icon: Icons.ios_share_rounded, onTap: _share),
+            const SizedBox(width: 8),
+            if (!_mine) ...[FavoriteButton(item: item, size: 42), const SizedBox(width: 8)],
+            _MoreMenu(mine: _mine, onEdit: _edit, onDelete: _delete, onReport: _report, onBlock: _block),
+          ],
+        );
+        final photos = Stack(
+          fit: StackFit.expand,
+          children: [
+            PageView.builder(
+              key: _pagerKey,
+              controller: _pages,
+              itemCount: photoCount,
+              onPageChanged: (i) => setState(() => _photo = i),
+              itemBuilder: (context, i) {
+                final photo = GestureDetector(
+                  onTap: () => _openPhoto(i),
+                  child: ItemPhoto(
+                    source: item.images.isEmpty ? '' : item.images[i],
+                    category: item.category,
+                    iconSize: 90,
+                    full: true,
+                    fullPadding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top, bottom: 26),
+                  ),
+                );
+                return photo;
+              },
+            ),
+            // Fade at the bottom so the sheet edge looks soft.
+            const IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Color(0x8C000000),
+                      Color(0x33000000),
+                      Colors.transparent,
+                      Colors.transparent,
+                      Color(0x22000000),
+                    ],
+                    stops: [0, 0.12, 0.3, 0.75, 1],
+                  ),
+                ),
               ),
-              flexibleSpace: FlexibleSpaceBar(
-                stretchModes: const [StretchMode.zoomBackground],
-                background: Stack(
-                  fit: StackFit.expand,
+            ),
+            if (photoCount > 1)
+              Positioned(
+                bottom: 36,
+                left: 0,
+                right: 0,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    PageView.builder(
-                      controller: _pages,
-                      itemCount: photoCount,
-                      onPageChanged: (i) => setState(() => _photo = i),
-                      itemBuilder: (context, i) {
-                        final photo = GestureDetector(
-                          onTap: () => _openPhoto(i),
-                          child: ItemPhoto(
-                            source: item.images.isEmpty ? '' : item.images[i],
-                            category: item.category,
-                            iconSize: 90,
-                            full: true,
-                            fullPadding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top, bottom: 26),
-                          ),
-                        );
-                        return photo;
-                      },
-                    ),
-                    // Fade at the bottom so the sheet edge looks soft.
-                    const IgnorePointer(
-                      child: DecoratedBox(
+                    for (var i = 0; i < photoCount; i++)
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 250),
+                        margin: const EdgeInsets.symmetric(horizontal: 3),
+                        width: i == _photo ? 22 : 7,
+                        height: 7,
                         decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              Color(0x8C000000),
-                              Color(0x33000000),
-                              Colors.transparent,
-                              Colors.transparent,
-                              Color(0x22000000),
-                            ],
-                            stops: [0, 0.12, 0.3, 0.75, 1],
-                          ),
-                        ),
-                      ),
-                    ),
-                    if (photoCount > 1)
-                      Positioned(
-                        bottom: 36,
-                        left: 0,
-                        right: 0,
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            for (var i = 0; i < photoCount; i++)
-                              AnimatedContainer(
-                                duration: const Duration(milliseconds: 250),
-                                margin: const EdgeInsets.symmetric(horizontal: 3),
-                                width: i == _photo ? 22 : 7,
-                                height: 7,
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: i == _photo ? 1 : 0.6),
-                                  borderRadius: BorderRadius.circular(7),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                    if (item.images.isNotEmpty)
-                      PositionedDirectional(
-                        bottom: 32,
-                        end: 16,
-                        child: IgnorePointer(
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                            decoration: BoxDecoration(
-                              color: Colors.black.withValues(alpha: 0.4),
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(Icons.zoom_in_rounded, color: Colors.white, size: 16),
-                                const SizedBox(width: 4),
-                                Text(
-                                  S.of(context).tapToZoom,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 11.5,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
+                          color: Colors.white.withValues(alpha: i == _photo ? 1 : 0.6),
+                          borderRadius: BorderRadius.circular(7),
                         ),
                       ),
                   ],
                 ),
               ),
-              bottom: PreferredSize(
-                preferredSize: const Size.fromHeight(22),
-                child: Container(
-                  height: 24,
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-                  ),
-                ),
-              ),
-            ),
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 30),
-              sliver: SliverList.list(
-                children: _stagger([
-                  if (item.images.length > 1) ...[
-                    _Thumbnails(
-                      images: item.images,
-                      category: item.category,
-                      selected: _photo,
-                      onTap: (i) => _pages.animateToPage(
-                        i,
-                        duration: const Duration(milliseconds: 380),
-                        curve: Curves.easeOutCubic,
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                  ],
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      _Tag(icon: cat.icon, text: cat.label(s.ar), color: cat.color),
-                      ConditionBadge(condition: item.condition),
-                      if (item.exchanged)
-                        _Tag(icon: Icons.check_circle_rounded, text: s.exchanged, color: AppColors.success),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  Text(item.title, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, height: 1.35)),
-                  const SizedBox(height: 6),
-                  Row(
-                    children: [
-                      const Icon(AppIcons.pin, size: 17, color: AppColors.primary),
-                      const SizedBox(width: 3),
-                      Text(
-                        cityLabel(item.city, s.ar),
-                        style: const TextStyle(color: AppColors.muted, fontWeight: FontWeight.w600),
-                      ),
-                      const SizedBox(width: 14),
-                      const Icon(AppIcons.clock, size: 16, color: AppColors.muted),
-                      const SizedBox(width: 4),
-                      Text(
-                        s.timeAgo(item.createdAt),
-                        style: const TextStyle(color: AppColors.muted, fontWeight: FontWeight.w600),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 18),
-                  // What the owner wants.
-                  Container(
-                    padding: const EdgeInsets.all(16),
+            if (item.images.isNotEmpty)
+              PositionedDirectional(
+                bottom: 32,
+                end: 16,
+                child: IgnorePointer(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                     decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [AppColors.mint, AppColors.primaryLight.withValues(alpha: 0.12)],
-                      ),
+                      color: Colors.black.withValues(alpha: 0.4),
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: AppColors.primary.withValues(alpha: 0.15)),
                     ),
                     child: Row(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        Container(
-                          width: 46,
-                          height: 46,
-                          decoration: BoxDecoration(
-                            gradient: AppColors.actionGradient,
-                            borderRadius: BorderRadius.circular(15),
-                          ),
-                          child: const _SwapIcon(),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                s.wantsInReturn,
-                                style: const TextStyle(
-                                  fontSize: 12.5,
-                                  color: AppColors.primary,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                              Text(
-                                item.wants,
-                                style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w800, height: 1.4),
-                              ),
-                            ],
-                          ),
+                        const Icon(Icons.zoom_in_rounded, color: Colors.white, size: 16),
+                        const SizedBox(width: 4),
+                        Text(
+                          S.of(context).tapToZoom,
+                          style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w700),
                         ),
                       ],
                     ),
                   ),
-                  if (item.description.isNotEmpty) ...[
-                    const SizedBox(height: 22),
-                    Text(s.description, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
-                    const SizedBox(height: 6),
-                    Text(
-                      item.description,
-                      style: const TextStyle(fontSize: 15, height: 1.75, color: Color(0xFF3D3856)),
-                    ),
-                  ],
-                  const SizedBox(height: 22),
-                  Text(s.details, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
-                  const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      _Detail(icon: cat.icon, label: s.category, value: cat.label(s.ar), color: cat.color),
-                      const SizedBox(width: 10),
-                      _Detail(
-                        icon: Icons.auto_awesome_rounded,
-                        label: s.condition,
-                        value: conditionById(item.condition).label(s.ar),
-                        color: conditionById(item.condition).color,
-                      ),
-                      const SizedBox(width: 10),
-                      _Detail(
-                        icon: Icons.location_city_rounded,
-                        label: s.city,
-                        value: cityLabel(item.city, s.ar),
-                        color: AppColors.primary,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 22),
-                  Text(s.postedBy, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
-                  const SizedBox(height: 10),
-                  _OwnerCard(
-                    owner: item.owner,
-                    mine: _mine,
-                    onTap: item.owner == null
-                        ? null
-                        : () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) => UserScreen(userId: item.ownerId, initial: item.owner),
-                            ),
-                          ),
-                  ),
-                  const SizedBox(height: 16),
-                  Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: AppColors.accent.withValues(alpha: 0.10),
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Icon(AppIcons.shield, color: AppColors.warmInk, size: 22),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            s.safetyTip,
-                            style: const TextStyle(color: AppColors.warmInk, fontWeight: FontWeight.w600, height: 1.5),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ]),
+                ),
               ),
+          ],
+        );
+        final details = _stagger([
+          if (item.images.length > 1) ...[
+            _Thumbnails(
+              images: item.images,
+              category: item.category,
+              selected: _photo,
+              onTap: (i) =>
+                  _pages.animateToPage(i, duration: const Duration(milliseconds: 380), curve: Curves.easeOutCubic),
             ),
-            if (_similar?.isNotEmpty ?? false) ...[
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-                  child: Text(s.similarItems, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
-                ),
+            const SizedBox(height: 14),
+          ],
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              _Tag(icon: cat.icon, text: cat.label(s.ar), color: cat.color),
+              ConditionBadge(condition: item.condition),
+              if (item.exchanged) _Tag(icon: Icons.check_circle_rounded, text: s.exchanged, color: AppColors.success),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text(item.title, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, height: 1.35)),
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              const Icon(AppIcons.pin, size: 17, color: AppColors.primary),
+              const SizedBox(width: 3),
+              Text(
+                cityLabel(item.city, s.ar),
+                style: const TextStyle(color: AppColors.muted, fontWeight: FontWeight.w600),
               ),
-              SliverToBoxAdapter(
-                // No fly animations from this row: only the opened item's
-                // photo should move when going back.
-                child: HeroMode(
-                  enabled: false,
-                  child: SizedBox(
-                    height: 300,
-                    child: ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-                      itemCount: _similar!.length,
-                      separatorBuilder: (_, _) => const SizedBox(width: 12),
-                      itemBuilder: (context, i) {
-                        final other = _similar![i];
-                        return SizedBox(
-                          width: 168,
-                          child: AppearIn(
-                            index: i,
-                            child: ItemCard(item: other, onTap: () => Navigator.of(context).push(itemRoute(other))),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ),
+              const SizedBox(width: 14),
+              const Icon(AppIcons.clock, size: 16, color: AppColors.muted),
+              const SizedBox(width: 4),
+              Text(
+                s.timeAgo(item.createdAt),
+                style: const TextStyle(color: AppColors.muted, fontWeight: FontWeight.w600),
               ),
             ],
+          ),
+          const SizedBox(height: 18),
+          // What the owner wants.
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(colors: [AppColors.mint, AppColors.primaryLight.withValues(alpha: 0.12)]),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: AppColors.primary.withValues(alpha: 0.15)),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 46,
+                  height: 46,
+                  decoration: BoxDecoration(
+                    gradient: AppColors.actionGradient,
+                    borderRadius: BorderRadius.circular(15),
+                  ),
+                  child: const _SwapIcon(),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        s.wantsInReturn,
+                        style: const TextStyle(fontSize: 12.5, color: AppColors.primary, fontWeight: FontWeight.w700),
+                      ),
+                      Text(
+                        item.wants,
+                        style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w800, height: 1.4),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (item.description.isNotEmpty) ...[
+            const SizedBox(height: 22),
+            Text(s.description, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
+            const SizedBox(height: 6),
+            Text(item.description, style: const TextStyle(fontSize: 15, height: 1.75, color: Color(0xFF3D3856))),
           ],
-        ),
-        bottomNavigationBar: _BottomActions(
+          const SizedBox(height: 22),
+          Text(s.details, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              _Detail(icon: cat.icon, label: s.category, value: cat.label(s.ar), color: cat.color),
+              const SizedBox(width: 10),
+              _Detail(
+                icon: Icons.auto_awesome_rounded,
+                label: s.condition,
+                value: conditionById(item.condition).label(s.ar),
+                color: conditionById(item.condition).color,
+              ),
+              const SizedBox(width: 10),
+              _Detail(
+                icon: Icons.location_city_rounded,
+                label: s.city,
+                value: cityLabel(item.city, s.ar),
+                color: AppColors.primary,
+              ),
+            ],
+          ),
+          const SizedBox(height: 22),
+          Text(s.postedBy, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
+          const SizedBox(height: 10),
+          _OwnerCard(
+            owner: item.owner,
+            mine: _mine,
+            onTap: item.owner == null
+                ? null
+                : () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => UserScreen(userId: item.ownerId, initial: item.owner),
+                    ),
+                  ),
+          ),
+          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: AppColors.accent.withValues(alpha: 0.10),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(AppIcons.shield, color: AppColors.warmInk, size: 22),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    s.safetyTip,
+                    style: const TextStyle(color: AppColors.warmInk, fontWeight: FontWeight.w600, height: 1.5),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ]);
+        final actions = _BottomActions(
           mine: _mine,
           item: item,
           busy: _busy,
           onMessage: _message,
           onEdit: _edit,
           onToggleExchanged: _toggleExchanged,
-        ),
-      ),
+        );
+        final similar = [
+          if (_similar?.isNotEmpty ?? false) ...[
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+                child: Text(s.similarItems, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
+              ),
+            ),
+            SliverToBoxAdapter(
+              // No fly animations from this row: only the opened item's
+              // photo should move when going back.
+              child: HeroMode(
+                enabled: false,
+                child: SizedBox(
+                  height: 300,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+                    itemCount: _similar!.length,
+                    separatorBuilder: (_, _) => const SizedBox(width: 12),
+                    itemBuilder: (context, i) {
+                      final other = _similar![i];
+                      return SizedBox(
+                        width: 168,
+                        child: AppearIn(
+                          index: i,
+                          child: ItemCard(item: other, onTap: () => Navigator.of(context).push(itemRoute(other))),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ];
+        if (isWide(context)) return _wide(context, buttons, photos, details, actions, similar);
+        return Scaffold(
+          backgroundColor: Colors.white,
+          body: CustomScrollView(
+            controller: _scroll,
+            slivers: [
+              SliverAppBar(
+                expandedHeight: _photoHeight(context),
+                systemOverlayStyle: _collapsed ? darkBars : lightBars,
+                pinned: true,
+                stretch: true,
+                backgroundColor: Colors.white,
+                surfaceTintColor: Colors.transparent,
+                automaticallyImplyLeading: false,
+                titleSpacing: 12,
+                title: buttons,
+                flexibleSpace: FlexibleSpaceBar(stretchModes: const [StretchMode.zoomBackground], background: photos),
+                bottom: PreferredSize(
+                  preferredSize: const Size.fromHeight(22),
+                  child: Container(
+                    height: 24,
+                    decoration: const BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+                    ),
+                  ),
+                ),
+              ),
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(sidePad(context), 0, sidePad(context), 30),
+                sliver: SliverList.list(children: details),
+              ),
+              ...similar,
+            ],
+          ),
+          bottomNavigationBar: actions,
+        );
+      },
     );
   }
+
+  /// Photo height on phones and small windows.
+  double _photoHeight(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+    return math.min(size.width * 0.95, math.max(320, size.height * 0.62));
+  }
+
+  /// Computer layout: photos on one side, details and buttons on the other.
+  Widget _wide(
+    BuildContext context,
+    Widget buttons,
+    Widget photos,
+    List<Widget> details,
+    Widget actions,
+    List<Widget> similar,
+  ) => Scaffold(
+    backgroundColor: Colors.white,
+    body: MaxWidth(
+      width: 1240,
+      child: CustomScrollView(
+        controller: _scroll,
+        slivers: [
+          SliverToBoxAdapter(
+            child: Padding(padding: const EdgeInsets.fromLTRB(20, 16, 20, 16), child: buttons),
+          ),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 36),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(28),
+                          child: SizedBox(
+                            height: (MediaQuery.sizeOf(context).height - 190).clamp(320.0, 640.0),
+                            child: photos,
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        // Under the photo, so it shows without scrolling.
+                        actions,
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 36),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: details),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          ...similar,
+        ],
+      ),
+    ),
+  );
 }
 
 /// The two swap arrows trade places now and then.
@@ -660,13 +712,14 @@ class _BottomActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
+    final wide = isWide(context);
     return Container(
-      padding: EdgeInsets.fromLTRB(20, 12, 20, 12 + MediaQuery.paddingOf(context).bottom),
+      padding: wide ? EdgeInsets.zero : EdgeInsets.fromLTRB(20, 12, 20, 12 + MediaQuery.paddingOf(context).bottom),
       decoration: BoxDecoration(
         color: Colors.white,
-        boxShadow: [
-          BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 20, offset: const Offset(0, -4)),
-        ],
+        boxShadow: wide
+            ? null
+            : [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 20, offset: const Offset(0, -4))],
       ),
       child: mine
           ? Row(
