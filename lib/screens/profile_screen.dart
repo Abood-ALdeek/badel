@@ -15,6 +15,8 @@ import 'edit_profile_screen.dart';
 import 'item_screen.dart';
 import 'blocked_users_screen.dart';
 import '../config.dart';
+import '../widgets/how_it_works.dart';
+import '../widgets/layout.dart';
 
 /// The signed-in person's own page: their items, stats and settings.
 class ProfileScreen extends StatefulWidget {
@@ -103,148 +105,215 @@ class _ProfileScreenState extends State<ProfileScreen> {
         final active = items?.where((i) => !i.exchanged).toList() ?? [];
         final swapped = items?.where((i) => i.exchanged).toList() ?? [];
         final shown = _showSwapped ? swapped : active;
+        final wide = isWide(context);
+        final header = ProfileHeader(
+          profile: me,
+          stats: [
+            (s.statItems, '${items?.length ?? 0}'),
+            (s.statSwapped, '${swapped.length}'),
+            (s.statSaved, '${repo.favoriteIds.length}'),
+          ],
+          action: FilledButton.icon(
+            onPressed: () =>
+                Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const EditProfileScreen())),
+            style: FilledButton.styleFrom(
+              backgroundColor: wide ? AppColors.mint : Colors.white,
+              foregroundColor: AppColors.primary,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+            ),
+            icon: const Icon(Icons.edit_rounded, size: 18),
+            label: Text(s.editProfile, style: const TextStyle(fontWeight: FontWeight.w800)),
+          ),
+        );
+        final itemsTitle = Row(
+          children: [
+            Text(s.myItems, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900)),
+            const Spacer(),
+            _Segment(
+              labels: ['${s.active} ${active.length}', '${s.done} ${swapped.length}'],
+              index: _showSwapped ? 1 : 0,
+              onChanged: (i) => setState(() => _showSwapped = i == 1),
+            ),
+          ],
+        );
+        final settings = SectionCard(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Column(
+            children: [
+              _SettingTile(
+                icon: Icons.translate_rounded,
+                color: const Color(0xFF6366F1),
+                title: s.language,
+                trailing: Text(
+                  s.ar ? 'العربية' : 'English',
+                  style: const TextStyle(color: AppColors.muted, fontWeight: FontWeight.w700),
+                ),
+                onTap: context.settings.toggleLanguage,
+              ),
+              _SettingTile(
+                icon: Icons.info_outline_rounded,
+                color: AppColors.primary,
+                title: s.about,
+                onTap: () => showAboutDialog(
+                  context: context,
+                  applicationName: s.appName,
+                  applicationVersion: '1.0.0',
+                  applicationIcon: const AppLogo(size: 52),
+                  children: [Text(s.tagline)],
+                ),
+              ),
+              _SettingTile(
+                icon: Icons.privacy_tip_outlined,
+                color: const Color(0xFF0EA5E9),
+                title: s.privacyPolicy,
+                onTap: () =>
+                    launchUrl(Uri.parse(AppConfig.pageUrl('privacy.html')), mode: LaunchMode.externalApplication),
+              ),
+              _SettingTile(
+                icon: Icons.block_rounded,
+                color: const Color(0xFF64748B),
+                title: s.blockedUsers,
+                trailing: repo.blockedIds.isEmpty
+                    ? null
+                    : Text(
+                        '${repo.blockedIds.length}',
+                        style: const TextStyle(color: AppColors.muted, fontWeight: FontWeight.w700),
+                      ),
+                onTap: () =>
+                    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const BlockedUsersScreen())),
+              ),
+              _SettingTile(icon: Icons.logout_rounded, color: AppColors.accent, title: s.logout, onTap: _logout),
+              _SettingTile(
+                icon: Icons.delete_forever_rounded,
+                color: AppColors.danger,
+                title: s.deleteAccount,
+                danger: true,
+                onTap: _deleteAccount,
+              ),
+            ],
+          ),
+        );
         return RefreshIndicator(
           onRefresh: _load,
           color: AppColors.primary,
           child: CustomScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
-            slivers: [
-              SliverToBoxAdapter(
-                child: ProfileHeader(
-                  profile: me,
-                  stats: [
-                    (s.statItems, '${items?.length ?? 0}'),
-                    (s.statSwapped, '${swapped.length}'),
-                    (s.statSaved, '${repo.favoriteIds.length}'),
-                  ],
-                  action: FilledButton.icon(
-                    onPressed: () =>
-                        Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const EditProfileScreen())),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      foregroundColor: AppColors.primary,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+            slivers: wide
+                ? _wide(s, header, itemsTitle, settings, items == null ? null : shown)
+                : [
+                    SliverToBoxAdapter(child: header),
+                    SliverToBoxAdapter(
+                      child: Padding(padding: const EdgeInsets.fromLTRB(20, 20, 20, 12), child: itemsTitle),
                     ),
-                    icon: const Icon(Icons.edit_rounded, size: 18),
-                    label: Text(s.editProfile, style: const TextStyle(fontWeight: FontWeight.w800)),
-                  ),
-                ),
-              ),
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
-                  child: Row(
-                    children: [
-                      Text(s.myItems, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900)),
-                      const Spacer(),
-                      _Segment(
-                        labels: ['${s.active} ${active.length}', '${s.done} ${swapped.length}'],
-                        index: _showSwapped ? 1 : 0,
-                        onChanged: (i) => setState(() => _showSwapped = i == 1),
+                    if (items == null)
+                      const SliverPadding(padding: EdgeInsets.symmetric(horizontal: 20), sliver: ShimmerGrid(count: 2))
+                    else if (shown.isEmpty)
+                      SliverToBoxAdapter(
+                        child: EmptyState(
+                          icon: _showSwapped ? Icons.handshake_outlined : Icons.add_photo_alternate_outlined,
+                          title: s.noItemsYet,
+                          body: '',
+                          action: _showSwapped ? null : s.postFirst,
+                          onAction: widget.onPost,
+                        ),
+                      )
+                    else
+                      SliverPadding(
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        sliver: itemGrid(shown, (i) => Navigator.of(context).push(itemRoute(i)), showFavorite: false),
                       ),
-                    ],
-                  ),
-                ),
-              ),
-              if (items == null)
-                const SliverPadding(padding: EdgeInsets.symmetric(horizontal: 20), sliver: ShimmerGrid(count: 2))
-              else if (shown.isEmpty)
-                SliverToBoxAdapter(
-                  child: EmptyState(
-                    icon: _showSwapped ? Icons.handshake_outlined : Icons.add_photo_alternate_outlined,
-                    title: s.noItemsYet,
-                    body: '',
-                    action: _showSwapped ? null : s.postFirst,
-                    onAction: widget.onPost,
-                  ),
-                )
-              else
-                SliverPadding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  sliver: itemGrid(shown, (i) => Navigator.of(context).push(itemRoute(i)), showFavorite: false),
-                ),
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 26, 20, 0),
-                  child: Text(s.settings, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900)),
-                ),
-              ),
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-                  child: SectionCard(
-                    padding: const EdgeInsets.symmetric(vertical: 6),
-                    child: Column(
-                      children: [
-                        _SettingTile(
-                          icon: Icons.translate_rounded,
-                          color: const Color(0xFF6366F1),
-                          title: s.language,
-                          trailing: Text(
-                            s.ar ? 'العربية' : 'English',
-                            style: const TextStyle(color: AppColors.muted, fontWeight: FontWeight.w700),
-                          ),
-                          onTap: context.settings.toggleLanguage,
-                        ),
-                        _SettingTile(
-                          icon: Icons.info_outline_rounded,
-                          color: AppColors.primary,
-                          title: s.about,
-                          onTap: () => showAboutDialog(
-                            context: context,
-                            applicationName: s.appName,
-                            applicationVersion: '1.0.0',
-                            applicationIcon: const AppLogo(size: 52),
-                            children: [Text(s.tagline)],
-                          ),
-                        ),
-                        _SettingTile(
-                          icon: Icons.privacy_tip_outlined,
-                          color: const Color(0xFF0EA5E9),
-                          title: s.privacyPolicy,
-                          onTap: () => launchUrl(
-                            Uri.parse(AppConfig.pageUrl('privacy.html')),
-                            mode: LaunchMode.externalApplication,
-                          ),
-                        ),
-                        _SettingTile(
-                          icon: Icons.block_rounded,
-                          color: const Color(0xFF64748B),
-                          title: s.blockedUsers,
-                          trailing: repo.blockedIds.isEmpty
-                              ? null
-                              : Text(
-                                  '${repo.blockedIds.length}',
-                                  style: const TextStyle(color: AppColors.muted, fontWeight: FontWeight.w700),
-                                ),
-                          onTap: () =>
-                              Navigator.of(context)
-                                  .push(MaterialPageRoute<void>(builder: (_) => const BlockedUsersScreen())),
-                        ),
-                        _SettingTile(
-                          icon: Icons.logout_rounded,
-                          color: AppColors.accent,
-                          title: s.logout,
-                          onTap: _logout,
-                        ),
-                        _SettingTile(
-                          icon: Icons.delete_forever_rounded,
-                          color: AppColors.danger,
-                          title: s.deleteAccount,
-                          danger: true,
-                          onTap: _deleteAccount,
-                        ),
-                      ],
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 26, 20, 0),
+                        child: Text(s.settings, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900)),
+                      ),
                     ),
-                  ),
-                ),
-              ),
-              const SliverToBoxAdapter(child: SizedBox(height: 130)),
-            ],
+                    SliverToBoxAdapter(
+                      child: Padding(padding: const EdgeInsets.fromLTRB(20, 12, 20, 0), child: settings),
+                    ),
+                    const SliverToBoxAdapter(child: SizedBox(height: 130)),
+                  ],
           ),
         );
       },
+    );
+  }
+
+  /// Computer layout: items beside the settings.
+  List<Widget> _wide(S s, Widget header, Widget itemsTitle, Widget settings, List<Item>? shown) {
+    final Widget items = shown == null
+        ? const CustomScrollView(
+            shrinkWrap: true,
+            physics: NeverScrollableScrollPhysics(),
+            slivers: [ShimmerGrid(count: 3)],
+          )
+        : shown.isEmpty
+        ? _EmptyItems(onPost: _showSwapped ? null : widget.onPost)
+        : CustomScrollView(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            slivers: [itemGrid(shown, (i) => Navigator.of(context).push(itemRoute(i)), showFavorite: false)],
+          );
+    final main = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [itemsTitle, const SizedBox(height: 14), items],
+    );
+    final aside = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          height: 34,
+          child: Text(s.settings, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900)),
+        ),
+        const SizedBox(height: 14),
+        settings,
+      ],
+    );
+    return [
+      SliverToBoxAdapter(child: header),
+      SliverToBoxAdapter(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 26, 20, 40),
+          child: MediaQuery.sizeOf(context).width >= 1160
+              ? Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(child: main),
+                    const SizedBox(width: 24),
+                    SizedBox(width: 340, child: aside),
+                  ],
+                )
+              : Column(children: [main, const SizedBox(height: 28), aside]),
+        ),
+      ),
+    ];
+  }
+}
+
+/// Empty items list on computers: how a swap goes, and the button to start.
+class _EmptyItems extends StatelessWidget {
+  const _EmptyItems({this.onPost});
+
+  final VoidCallback? onPost;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = S.of(context);
+    return SectionCard(
+      padding: const EdgeInsets.all(30),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(s.noItemsYet, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+          const SizedBox(height: 22),
+          const HowItWorks(),
+          if (onPost != null) ...[
+            const SizedBox(height: 28),
+            GradientButton(label: s.postFirst, icon: Icons.add_rounded, expand: false, onPressed: onPost),
+          ],
+        ],
+      ),
     );
   }
 }
@@ -259,8 +328,10 @@ class ProfileHeader extends StatelessWidget {
   final Widget? leading;
 
   @override
-  Widget build(BuildContext context) =>
-      AnnotatedRegion<SystemUiOverlayStyle>(value: lightBars, child: _content(context));
+  Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
+    value: lightBars,
+    child: isWide(context) ? _card(context) : _content(context),
+  );
 
   Widget _content(BuildContext context) {
     final s = S.of(context);
@@ -380,6 +451,145 @@ class ProfileHeader extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  /// Computer layout: a cover with the photo over its edge, then the numbers.
+  Widget _card(BuildContext context) {
+    final s = S.of(context);
+    const looks = [
+      (Icons.inventory_2_rounded, AppColors.primary),
+      (Icons.handshake_rounded, Color(0xFF0E9F6E)),
+      (Icons.favorite_rounded, AppColors.accent),
+    ];
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+      child: Column(
+        children: [
+          SectionCard(
+            padding: EdgeInsets.zero,
+            child: Stack(
+              children: [
+                const SizedBox(
+                  height: 176,
+                  width: double.infinity,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(gradient: AppColors.brandGradient),
+                    child: ClipRect(child: DriftingBlobs()),
+                  ),
+                ),
+                if (leading != null) PositionedDirectional(top: 12, start: 12, child: leading!),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(32, 108, 32, 26),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          boxShadow: softShadow(AppColors.primaryDark, 1.4),
+                        ),
+                        child: Avatar(profile: profile, size: 140, ring: true),
+                      ),
+                      const SizedBox(width: 22),
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.only(top: 78),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                profile.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w900, height: 1.3),
+                              ),
+                              Wrap(
+                                spacing: 14,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                children: [
+                                  if (profile.city.isNotEmpty)
+                                    Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        const Icon(Icons.location_on_rounded, size: 17, color: AppColors.primary),
+                                        const SizedBox(width: 3),
+                                        Text(
+                                          cityLabel(profile.city, s.ar),
+                                          style: const TextStyle(fontWeight: FontWeight.w700),
+                                        ),
+                                      ],
+                                    ),
+                                  if (profile.createdAt != null)
+                                    Text(
+                                      '${s.memberSince} ${s.monthYear(profile.createdAt!)}',
+                                      style: const TextStyle(color: AppColors.muted, fontSize: 13.5),
+                                    ),
+                                ],
+                              ),
+                              if (profile.bio.isNotEmpty)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 6),
+                                  child: Text(profile.bio, style: const TextStyle(height: 1.5)),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      if (action != null) ...[const SizedBox(width: 16), action!],
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              for (final (i, (label, value)) in stats.indexed) ...[
+                if (i > 0) const SizedBox(width: 16),
+                Expanded(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                    decoration: BoxDecoration(
+                      color: Color.alphaBlend(looks[i % 3].$2.withValues(alpha: 0.10), Colors.white),
+                      borderRadius: BorderRadius.circular(22),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(looks[i % 3].$1, color: looks[i % 3].$2, size: 32),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              CountUp(
+                                value: int.tryParse(value) ?? 0,
+                                style: TextStyle(
+                                  color: looks[i % 3].$2,
+                                  fontSize: 28,
+                                  fontWeight: FontWeight.w900,
+                                  height: 1.15,
+                                ),
+                              ),
+                              Text(
+                                label,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ],
       ),
     );
   }

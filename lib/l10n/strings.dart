@@ -134,6 +134,19 @@ class S {
   }
 
   String get helloGuest => _t('Hi there 👋', 'أهلاً وسهلاً 👋');
+  String get homeSub =>
+      _t('One thing for another, with people in your country, without money.', 'غرض مقابل غرض، مع ناس من بلدك، وبدون فلوس.');
+  String get howTitle => _t('How swapping works', 'كيف بتبدّل');
+  String get howPost => _t('Post what you have', 'انشر اللي عندك');
+  String get howPostBody => _t('Add photos and say what you want for it.', 'حط صور واكتب شو بدّك مقابله.');
+  String get howMatch => _t('Agree in the chat', 'اتفقوا بالمحادثة');
+  String get howMatchBody => _t('Message the owner without sharing your number.', 'راسل صاحب الغرض بدون ما تعطي رقمك.');
+  String get howMeet => _t('Meet and swap', 'التقوا وبدّلوا');
+  String get howMeetBody => _t('Pick a public place and check the item first.', 'اختاروا مكان عام وافحص الغرض قبل.');
+  String get savedSub => _t('Everything you liked, in one place.', 'كل اللي عجبك بمكان واحد.');
+  String get pickChat => _t('Pick a chat', 'اختار محادثة');
+  String get pickChatBody => _t('Your messages will show here.', 'رسائلك رح تطلع هون.');
+  String get preview => _t('How your post will look', 'هيك رح يطلع منشورك');
   String get homeHeadline => _t('What do you want to swap today?', 'شو حابب تبدّل اليوم؟');
   String get searchHint => _t('Search phones, books, toys…', 'ابحث عن هواتف، كتب، ألعاب…');
   String get categoriesTitle => _t('Categories', 'الأقسام');

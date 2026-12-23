@@ -17,6 +17,7 @@ import '../data/geo.dart';
 import '../widgets/geo_pickers.dart';
 import '../widgets/app_icons.dart';
 import '../widgets/layout.dart';
+import '../widgets/how_it_works.dart';
 
 /// Feed of items with search, categories and filters.
 class HomeScreen extends StatefulWidget {
@@ -255,7 +256,21 @@ class _HomeScreenState extends State<HomeScreen> {
               onSelect: (id) => _setFilter(_filter.copyWith(category: () => id)),
             ),
           ),
-          if (!filtering) SliverToBoxAdapter(child: _PostBanner(onPost: widget.onPost)),
+          if (!filtering)
+            SliverToBoxAdapter(
+              child: isWide(context) && MediaQuery.sizeOf(context).width >= 1100
+                  ? SizedBox(
+                      height: 204,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Expanded(flex: 3, child: _PostBanner(onPost: widget.onPost, big: true)),
+                          const Expanded(flex: 2, child: _HowCard()),
+                        ],
+                      ),
+                    )
+                  : _PostBanner(onPost: widget.onPost),
+            ),
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
@@ -393,7 +408,7 @@ class _Header extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: EdgeInsets.fromLTRB(20, top + 12, 20, 22),
+              padding: wide ? EdgeInsets.fromLTRB(32, top + 20, 32, 34) : EdgeInsets.fromLTRB(20, top + 12, 20, 22),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -451,17 +466,23 @@ class _Header extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     s.homeHeadline,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: Colors.white,
-                      fontSize: 23,
+                      fontSize: wide ? 36 : 23,
                       fontWeight: FontWeight.w900,
                       height: 1.35,
                     ),
                   ),
+                  if (wide)
+                    Text(
+                      s.homeSub,
+                      style: TextStyle(color: Colors.white.withValues(alpha: 0.82), fontSize: 16, height: 1.5),
+                    ),
                   const SizedBox(height: 18),
                   Row(
                     children: [
                       Expanded(
+                        flex: 3,
                         child: _SearchBox(
                           height: 54,
                           decoration: BoxDecoration(
@@ -650,8 +671,32 @@ class _CategoryTile extends StatelessWidget {
   );
 }
 
+/// The steps of a swap, beside the banner on computers.
+class _HowCard extends StatelessWidget {
+  const _HowCard();
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsetsDirectional.fromSTEB(0, 16, 20, 0),
+    child: SectionCard(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(S.of(context).howTitle, style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w900)),
+          const SizedBox(height: 8),
+          const HowItWorks(dense: true),
+        ],
+      ),
+    ),
+  );
+}
+
 class _PostBanner extends StatelessWidget {
-  const _PostBanner({required this.onPost});
+  const _PostBanner({required this.onPost, this.big = false});
+
+  final bool big;
 
   final VoidCallback onPost;
 
@@ -672,21 +717,28 @@ class _PostBanner extends StatelessWidget {
           child: Shine(
             borderRadius: 24,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(18, 16, 14, 16),
+              padding: big
+                  ? const EdgeInsets.symmetric(horizontal: 30, vertical: 16)
+                  : const EdgeInsets.fromLTRB(18, 16, 14, 16),
               child: Row(
                 children: [
                   Expanded(
                     child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           s.postBanner,
-                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 16.5),
+                          style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: big ? 25 : 16.5),
                         ),
                         const SizedBox(height: 2),
                         Text(
                           s.postBannerBody,
-                          style: TextStyle(color: Colors.white.withValues(alpha: 0.92), fontSize: 13, height: 1.4),
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.92),
+                            fontSize: big ? 15 : 13,
+                            height: 1.4,
+                          ),
                         ),
                         const SizedBox(height: 10),
                         Material(
@@ -722,10 +774,10 @@ class _PostBanner extends StatelessWidget {
                   Floating(
                     distance: 6,
                     child: Container(
-                      width: 84,
-                      height: 84,
+                      width: big ? 116 : 84,
+                      height: big ? 116 : 84,
                       decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.2), shape: BoxShape.circle),
-                      child: const Icon(AppIcons.gift, color: Colors.white, size: 44),
+                      child: Icon(AppIcons.gift, color: Colors.white, size: big ? 60 : 44),
                     ),
                   ),
                 ],

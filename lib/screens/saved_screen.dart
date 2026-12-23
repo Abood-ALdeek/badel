@@ -7,6 +7,8 @@ import '../models/models.dart';
 import '../theme.dart';
 import '../widgets/ui.dart';
 import 'item_screen.dart';
+import '../widgets/layout.dart';
+import '../widgets/motion.dart';
 
 /// Items the person tapped the heart on.
 class SavedScreen extends StatefulWidget {
@@ -123,29 +125,94 @@ class _PageTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SliverToBoxAdapter(
-    child: Padding(
-      padding: EdgeInsets.fromLTRB(20, MediaQuery.paddingOf(context).top + 18, 20, 16),
-      child: Row(
-        children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(gradient: AppColors.warmGradient, borderRadius: BorderRadius.circular(15)),
-            child: Icon(icon, color: Colors.white, size: 24),
+    child: isWide(context)
+        ? _banner(context)
+        : Padding(
+            padding: EdgeInsets.fromLTRB(20, MediaQuery.paddingOf(context).top + 18, 20, 16),
+            child: Row(
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(gradient: AppColors.warmGradient, borderRadius: BorderRadius.circular(15)),
+                  child: Icon(icon, color: Colors.white, size: 24),
+                ),
+                const SizedBox(width: 12),
+                Text(title, style: const TextStyle(fontSize: 25, fontWeight: FontWeight.w900)),
+                const Spacer(),
+                if (count != null && count! > 0)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
+                    child: Text(
+                      '$count',
+                      style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.coral),
+                    ),
+                  ),
+              ],
+            ),
           ),
-          const SizedBox(width: 12),
-          Text(title, style: const TextStyle(fontSize: 25, fontWeight: FontWeight.w900)),
-          const Spacer(),
-          if (count != null && count! > 0)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
-              child: Text(
-                '$count',
-                style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.coral),
+  );
+
+  /// Coloured heading on computers.
+  Widget _banner(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(20, 20, 20, 22),
+    child: ClipRRect(
+      borderRadius: BorderRadius.circular(28),
+      child: DecoratedBox(
+        decoration: const BoxDecoration(gradient: AppColors.warmGradient),
+        child: Stack(
+          children: [
+            const Positioned.fill(child: DriftingBlobs()),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 28),
+              child: Row(
+                children: [
+                  Container(
+                    width: 68,
+                    height: 68,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.2),
+                      borderRadius: BorderRadius.circular(22),
+                    ),
+                    child: Icon(icon, color: Colors.white, size: 36),
+                  ),
+                  const SizedBox(width: 20),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 30,
+                            fontWeight: FontWeight.w900,
+                            height: 1.3,
+                          ),
+                        ),
+                        Text(
+                          S.of(context).savedSub,
+                          style: TextStyle(color: Colors.white.withValues(alpha: 0.92), fontSize: 15),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (count != null && count! > 0)
+                    Text(
+                      '$count',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 44,
+                        fontWeight: FontWeight.w900,
+                        height: 1.1,
+                      ),
+                    ),
+                ],
               ),
             ),
-        ],
+          ],
+        ),
       ),
     ),
   );

@@ -10,6 +10,7 @@ import '../widgets/ui.dart';
 import '../widgets/geo_pickers.dart';
 import 'verify_code_screen.dart';
 import '../widgets/layout.dart';
+import '../widgets/how_it_works.dart';
 
 /// Log in or create an account. Closes itself after success.
 class AuthScreen extends StatefulWidget {
@@ -115,7 +116,224 @@ class _AuthScreenState extends State<AuthScreen> {
   Widget build(BuildContext context) {
     final s = S.of(context);
     final top = MediaQuery.paddingOf(context).top;
-    final side = sidePad(context, max: 440, min: 24);
+    final wide = isWide(context);
+    final side = wide ? 0.0 : sidePad(context, max: 440, min: 24);
+    final topRow = Row(
+      children: [
+        if (Navigator.of(context).canPop())
+          IconButton(
+            onPressed: () => Navigator.of(context).pop(),
+            icon: const Icon(Icons.close_rounded, color: Colors.white),
+          ),
+        const Spacer(),
+        TextButton.icon(
+          onPressed: context.settings.toggleLanguage,
+          style: TextButton.styleFrom(foregroundColor: Colors.white),
+          icon: const Icon(Icons.translate_rounded, size: 18),
+          label: Text(s.languageButton, style: const TextStyle(fontWeight: FontWeight.w700)),
+        ),
+      ],
+    );
+    final hero = [
+      const SizedBox(height: 6),
+      Container(
+        padding: const EdgeInsets.all(6),
+        decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(30)),
+        child: const Floating(distance: 6, child: AppLogo(size: 78)),
+      ),
+      const SizedBox(height: 16),
+      AnimatedSwitcher(
+        duration: const Duration(milliseconds: 250),
+        child: Column(
+          key: ValueKey(_signup),
+          children: [
+            Text(
+              _signup ? s.joinTitle : s.welcomeBack,
+              style: const TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w900),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              _signup ? s.joinSubtitle : s.loginSubtitle,
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 14, height: 1.5),
+            ),
+          ],
+        ),
+      ),
+    ];
+    final tabs = Container(
+      margin: EdgeInsets.symmetric(horizontal: side),
+      padding: const EdgeInsets.all(5),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: softShadow(AppColors.primaryDark, 1.4),
+      ),
+      child: Row(
+        children: [
+          _Tab(
+            label: s.login,
+            selected: !_signup,
+            onTap: () => setState(() {
+              _signup = false;
+              _error = null;
+            }),
+          ),
+          _Tab(
+            label: s.signup,
+            selected: _signup,
+            onTap: () => setState(() {
+              _signup = true;
+              _error = null;
+            }),
+          ),
+        ],
+      ),
+    );
+    final form = Padding(
+      padding: EdgeInsets.fromLTRB(side, 0, side, 24),
+      child: Form(
+        key: _form,
+        child: AnimatedSize(
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeOutCubic,
+          alignment: Alignment.topCenter,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (_signup) ...[
+                _Label(s.fullName),
+                TextFormField(
+                  controller: _name,
+                  textCapitalization: TextCapitalization.words,
+                  textInputAction: TextInputAction.next,
+                  decoration: const InputDecoration(prefixIcon: Icon(Icons.person_outline_rounded)),
+                  validator: (v) => (v ?? '').trim().length < 2 ? s.shortName : null,
+                ),
+                const SizedBox(height: 14),
+              ],
+              _Label(s.email),
+              TextFormField(
+                controller: _email,
+                keyboardType: TextInputType.emailAddress,
+                textInputAction: TextInputAction.next,
+                autofillHints: const [AutofillHints.email],
+                textDirection: TextDirection.ltr,
+                decoration: const InputDecoration(
+                  prefixIcon: Icon(Icons.alternate_email_rounded),
+                  hintText: 'name@example.com',
+                ),
+                validator: (v) => _emailRe.hasMatch((v ?? '').trim()) ? null : s.badEmail,
+              ),
+              const SizedBox(height: 14),
+              _Label(s.password),
+              TextFormField(
+                controller: _password,
+                obscureText: _hidePassword,
+                textDirection: TextDirection.ltr,
+                textInputAction: _signup ? TextInputAction.next : TextInputAction.done,
+                autofillHints: [_signup ? AutofillHints.newPassword : AutofillHints.password],
+                onFieldSubmitted: (_) => _signup ? null : _submit(),
+                decoration: InputDecoration(
+                  prefixIcon: const Icon(Icons.lock_outline_rounded),
+                  suffixIcon: IconButton(
+                    onPressed: () => setState(() => _hidePassword = !_hidePassword),
+                    icon: Icon(_hidePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+                  ),
+                ),
+                validator: (v) => (v ?? '').length < 6 ? s.shortPassword : null,
+              ),
+              if (_signup) ...[
+                const SizedBox(height: 14),
+                _Label(s.country),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: CountryButton(
+                    code: context.settings.country,
+                    onChanged: (c) => setState(() {
+                      if (c.code != context.settings.country) _city = null;
+                      context.settings.setCountry(c.code);
+                    }),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                _Label(s.city),
+                CityField(
+                  key: ValueKey('city-${context.settings.country}'),
+                  country: context.settings.country,
+                  initialValue: _city,
+                  onChanged: (v) => setState(() => _city = v),
+                  validator: (v) => (v ?? '').isEmpty ? s.chooseCity : null,
+                ),
+              ] else
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: TextButton(
+                    onPressed: _forgot,
+                    child: Text(s.forgotPassword, style: const TextStyle(fontWeight: FontWeight.w700)),
+                  ),
+                ),
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 200),
+                child: _error == null
+                    ? const SizedBox(height: 12)
+                    : Container(
+                        margin: const EdgeInsets.only(top: 12),
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: AppColors.danger.withValues(alpha: 0.08),
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.error_outline_rounded, color: AppColors.danger, size: 20),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                _error!,
+                                style: const TextStyle(color: AppColors.danger, fontWeight: FontWeight.w600),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+              ),
+              const SizedBox(height: 16),
+              GradientButton(label: _signup ? s.signup : s.login, loading: _busy, onPressed: _submit),
+              const SizedBox(height: 14),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(_signup ? s.haveAccount : s.noAccount, style: const TextStyle(color: AppColors.muted)),
+                  TextButton(
+                    onPressed: () => setState(() {
+                      _signup = !_signup;
+                      _error = null;
+                    }),
+                    child: Text(_signup ? s.login : s.signup, style: const TextStyle(fontWeight: FontWeight.w800)),
+                  ),
+                ],
+              ),
+              if (_signup)
+                Text(
+                  s.terms,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 12, color: AppColors.muted, height: 1.5),
+                ),
+              if (context.repo.isDemo) ...[
+                const SizedBox(height: 12),
+                Text(
+                  '🧪 ${s.demoBanner}',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 12, color: AppColors.accent, fontWeight: FontWeight.w700),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+    if (wide) return _wide(topRow, hero, tabs, form);
     return Scaffold(
       backgroundColor: Colors.white,
       body: Stack(
@@ -131,244 +349,11 @@ class _AuthScreenState extends State<AuthScreen> {
                     gradient: AppColors.brandGradient,
                     borderRadius: BorderRadius.vertical(bottom: Radius.circular(36)),
                   ),
-                  child: Column(
-                    children: [
-                      Row(
-                        children: [
-                          if (Navigator.of(context).canPop())
-                            IconButton(
-                              onPressed: () => Navigator.of(context).pop(),
-                              icon: const Icon(Icons.close_rounded, color: Colors.white),
-                            ),
-                          const Spacer(),
-                          TextButton.icon(
-                            onPressed: context.settings.toggleLanguage,
-                            style: TextButton.styleFrom(foregroundColor: Colors.white),
-                            icon: const Icon(Icons.translate_rounded, size: 18),
-                            label: Text(s.languageButton, style: const TextStyle(fontWeight: FontWeight.w700)),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 6),
-                      Container(
-                        padding: const EdgeInsets.all(6),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.14),
-                          borderRadius: BorderRadius.circular(30),
-                        ),
-                        child: const Floating(distance: 6, child: AppLogo(size: 78)),
-                      ),
-                      const SizedBox(height: 16),
-                      AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 250),
-                        child: Column(
-                          key: ValueKey(_signup),
-                          children: [
-                            Text(
-                              _signup ? s.joinTitle : s.welcomeBack,
-                              style: const TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w900),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              _signup ? s.joinSubtitle : s.loginSubtitle,
-                              textAlign: TextAlign.center,
-                              style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 14, height: 1.5),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
+                  child: Column(children: [topRow, ...hero]),
                 ),
                 // Login / sign-up switch.
-                Transform.translate(
-                  offset: const Offset(0, -24),
-                  child: Container(
-                    margin: EdgeInsets.symmetric(horizontal: side),
-                    padding: const EdgeInsets.all(5),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(20),
-                      boxShadow: softShadow(AppColors.primaryDark, 1.4),
-                    ),
-                    child: Row(
-                      children: [
-                        _Tab(
-                          label: s.login,
-                          selected: !_signup,
-                          onTap: () => setState(() {
-                            _signup = false;
-                            _error = null;
-                          }),
-                        ),
-                        _Tab(
-                          label: s.signup,
-                          selected: _signup,
-                          onTap: () => setState(() {
-                            _signup = true;
-                            _error = null;
-                          }),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: EdgeInsets.fromLTRB(side, 0, side, 24),
-                  child: Form(
-                    key: _form,
-                    child: AnimatedSize(
-                      duration: const Duration(milliseconds: 300),
-                      curve: Curves.easeOutCubic,
-                      alignment: Alignment.topCenter,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          if (_signup) ...[
-                            _Label(s.fullName),
-                            TextFormField(
-                              controller: _name,
-                              textCapitalization: TextCapitalization.words,
-                              textInputAction: TextInputAction.next,
-                              decoration: const InputDecoration(prefixIcon: Icon(Icons.person_outline_rounded)),
-                              validator: (v) => (v ?? '').trim().length < 2 ? s.shortName : null,
-                            ),
-                            const SizedBox(height: 14),
-                          ],
-                          _Label(s.email),
-                          TextFormField(
-                            controller: _email,
-                            keyboardType: TextInputType.emailAddress,
-                            textInputAction: TextInputAction.next,
-                            autofillHints: const [AutofillHints.email],
-                            textDirection: TextDirection.ltr,
-                            decoration: const InputDecoration(
-                              prefixIcon: Icon(Icons.alternate_email_rounded),
-                              hintText: 'name@example.com',
-                            ),
-                            validator: (v) => _emailRe.hasMatch((v ?? '').trim()) ? null : s.badEmail,
-                          ),
-                          const SizedBox(height: 14),
-                          _Label(s.password),
-                          TextFormField(
-                            controller: _password,
-                            obscureText: _hidePassword,
-                            textDirection: TextDirection.ltr,
-                            textInputAction: _signup ? TextInputAction.next : TextInputAction.done,
-                            autofillHints: [_signup ? AutofillHints.newPassword : AutofillHints.password],
-                            onFieldSubmitted: (_) => _signup ? null : _submit(),
-                            decoration: InputDecoration(
-                              prefixIcon: const Icon(Icons.lock_outline_rounded),
-                              suffixIcon: IconButton(
-                                onPressed: () => setState(() => _hidePassword = !_hidePassword),
-                                icon: Icon(_hidePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined),
-                              ),
-                            ),
-                            validator: (v) => (v ?? '').length < 6 ? s.shortPassword : null,
-                          ),
-                          if (_signup) ...[
-                            const SizedBox(height: 14),
-                            _Label(s.country),
-                            Align(
-                              alignment: AlignmentDirectional.centerStart,
-                              child: CountryButton(
-                                code: context.settings.country,
-                                onChanged: (c) => setState(() {
-                                  if (c.code != context.settings.country) _city = null;
-                                  context.settings.setCountry(c.code);
-                                }),
-                              ),
-                            ),
-                            const SizedBox(height: 14),
-                            _Label(s.city),
-                            CityField(
-                              key: ValueKey('city-${context.settings.country}'),
-                              country: context.settings.country,
-                              initialValue: _city,
-                              onChanged: (v) => setState(() => _city = v),
-                              validator: (v) => (v ?? '').isEmpty ? s.chooseCity : null,
-                            ),
-                          ] else
-                            Align(
-                              alignment: AlignmentDirectional.centerEnd,
-                              child: TextButton(
-                                onPressed: _forgot,
-                                child: Text(s.forgotPassword, style: const TextStyle(fontWeight: FontWeight.w700)),
-                              ),
-                            ),
-                          AnimatedSwitcher(
-                            duration: const Duration(milliseconds: 200),
-                            child: _error == null
-                                ? const SizedBox(height: 12)
-                                : Container(
-                                    margin: const EdgeInsets.only(top: 12),
-                                    padding: const EdgeInsets.all(12),
-                                    decoration: BoxDecoration(
-                                      color: AppColors.danger.withValues(alpha: 0.08),
-                                      borderRadius: BorderRadius.circular(14),
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        const Icon(Icons.error_outline_rounded, color: AppColors.danger, size: 20),
-                                        const SizedBox(width: 8),
-                                        Expanded(
-                                          child: Text(
-                                            _error!,
-                                            style: const TextStyle(
-                                              color: AppColors.danger,
-                                              fontWeight: FontWeight.w600,
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                          ),
-                          const SizedBox(height: 16),
-                          GradientButton(label: _signup ? s.signup : s.login, loading: _busy, onPressed: _submit),
-                          const SizedBox(height: 14),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text(
-                                _signup ? s.haveAccount : s.noAccount,
-                                style: const TextStyle(color: AppColors.muted),
-                              ),
-                              TextButton(
-                                onPressed: () => setState(() {
-                                  _signup = !_signup;
-                                  _error = null;
-                                }),
-                                child: Text(
-                                  _signup ? s.login : s.signup,
-                                  style: const TextStyle(fontWeight: FontWeight.w800),
-                                ),
-                              ),
-                            ],
-                          ),
-                          if (_signup)
-                            Text(
-                              s.terms,
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(fontSize: 12, color: AppColors.muted, height: 1.5),
-                            ),
-                          if (context.repo.isDemo) ...[
-                            const SizedBox(height: 12),
-                            Text(
-                              '🧪 ${s.demoBanner}',
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                fontSize: 12,
-                                color: AppColors.accent,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
+                Transform.translate(offset: const Offset(0, -24), child: tabs),
+                form,
               ],
             ),
           ),
@@ -377,6 +362,53 @@ class _AuthScreenState extends State<AuthScreen> {
       ),
     );
   }
+
+  /// Computer layout: the brand on one side, the form on the other.
+  Widget _wide(Widget topRow, List<Widget> hero, Widget tabs, Widget form) => Scaffold(
+    backgroundColor: Colors.white,
+    body: Row(
+      children: [
+        Expanded(
+          child: DecoratedBox(
+            decoration: const BoxDecoration(gradient: AppColors.brandGradient),
+            child: Stack(
+              children: [
+                const Positioned.fill(child: ClipRect(child: DriftingBlobs())),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+                  child: Column(
+                    children: [
+                      topRow,
+                      Expanded(
+                        child: Center(
+                          child: SingleChildScrollView(
+                            child: MaxWidth(
+                              width: 400,
+                              child: Column(
+                                children: [...hero, const SizedBox(height: 36), const HowItWorks(light: true)],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        Expanded(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(28),
+              child: MaxWidth(width: 420, child: Column(children: [tabs, const SizedBox(height: 26), form])),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 class _Tab extends StatelessWidget {

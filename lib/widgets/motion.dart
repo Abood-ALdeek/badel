@@ -21,28 +21,37 @@ class Pressable extends StatefulWidget {
 
 class _PressableState extends State<Pressable> {
   bool _down = false;
+  bool _hover = false;
 
   void _set(bool v) {
     if (_down != v) setState(() => _down = v);
   }
 
   @override
-  Widget build(BuildContext context) => GestureDetector(
-    behavior: HitTestBehavior.opaque,
-    onTapDown: widget.onTap == null ? null : (_) => _set(true),
-    onTapCancel: () => _set(false),
-    onTapUp: (_) => _set(false),
-    onTap: widget.onTap == null
-        ? null
-        : () {
-            if (widget.haptic) HapticFeedback.selectionClick();
-            widget.onTap!();
-          },
-    child: AnimatedScale(
-      scale: _down ? widget.scale : 1,
-      duration: Duration(milliseconds: _down ? 90 : 260),
-      curve: _down ? Curves.easeOut : Curves.elasticOut,
-      child: widget.child,
+  Widget build(BuildContext context) => MouseRegion(
+    // Only a mouse triggers this: a small lift and the hand cursor.
+    cursor: widget.onTap == null ? MouseCursor.defer : SystemMouseCursors.click,
+    onEnter: widget.onTap == null ? null : (_) => setState(() => _hover = true),
+    onExit: (_) {
+      if (_hover) setState(() => _hover = false);
+    },
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTapDown: widget.onTap == null ? null : (_) => _set(true),
+      onTapCancel: () => _set(false),
+      onTapUp: (_) => _set(false),
+      onTap: widget.onTap == null
+          ? null
+          : () {
+              if (widget.haptic) HapticFeedback.selectionClick();
+              widget.onTap!();
+            },
+      child: AnimatedScale(
+        scale: _down ? widget.scale : (_hover ? 1.02 : 1),
+        duration: Duration(milliseconds: _down ? 90 : 260),
+        curve: _down || _hover ? Curves.easeOut : Curves.elasticOut,
+        child: widget.child,
+      ),
     ),
   );
 }

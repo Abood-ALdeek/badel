@@ -7,6 +7,7 @@ import '../models/models.dart';
 import '../theme.dart';
 import '../widgets/ui.dart';
 import 'chat_screen.dart';
+import '../widgets/layout.dart';
 
 /// List of the person's chats, newest first.
 class ChatsScreen extends StatefulWidget {
@@ -57,7 +58,14 @@ class _ChatsScreenState extends State<ChatsScreen> {
     }
   }
 
+  /// The chat shown beside the list on computers.
+  Conversation? _picked;
+
   Future<void> _open(Conversation c) async {
+    if (isWide(context)) {
+      setState(() => _picked = c);
+      return;
+    }
     await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ChatScreen(conversation: c)));
     _load();
   }
@@ -66,6 +74,47 @@ class _ChatsScreenState extends State<ChatsScreen> {
   Widget build(BuildContext context) {
     final s = S.of(context);
     final chats = _chats;
+    final list = _list(s, chats);
+    if (!isWide(context) || (chats?.isEmpty ?? true)) return list;
+    final picked = _picked;
+    return Row(
+      children: [
+        SizedBox(width: MediaQuery.sizeOf(context).width < 1200 ? 300 : 380, child: list),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(0, 20, 20, 20),
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(28),
+                boxShadow: softShadow(AppColors.primaryDark, 0.8),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(28),
+                child: picked == null
+                    ? ColoredBox(
+                        color: Colors.white,
+                        child: Center(
+                          child: SingleChildScrollView(
+                            child: EmptyState(icon: Icons.forum_rounded, title: s.pickChat, body: s.pickChatBody),
+                          ),
+                        ),
+                      )
+                    // The chat lays itself out for this pane, not the window.
+                    : LayoutBuilder(
+                        builder: (context, box) => MediaQuery(
+                          data: MediaQuery.of(context).copyWith(size: box.biggest),
+                          child: ChatScreen(key: ValueKey(picked.id), conversation: picked),
+                        ),
+                      ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _list(S s, List<Conversation>? chats) {
     return RefreshIndicator(
       onRefresh: _load,
       color: AppColors.primary,
@@ -128,7 +177,11 @@ class _ChatsScreenState extends State<ChatsScreen> {
                 separatorBuilder: (_, _) => const SizedBox(height: 10),
                 itemBuilder: (context, i) => AppearIn(
                   index: i,
-                  child: _ChatTile(chat: chats[i], onTap: () => _open(chats[i])),
+                  child: _ChatTile(
+                    chat: chats[i],
+                    selected: isWide(context) && chats[i].id == _picked?.id,
+                    onTap: () => _open(chats[i]),
+                  ),
                 ),
               ),
             ),
@@ -140,7 +193,9 @@ class _ChatsScreenState extends State<ChatsScreen> {
 }
 
 class _ChatTile extends StatelessWidget {
-  const _ChatTile({required this.chat, required this.onTap});
+  const _ChatTile({required this.chat, required this.onTap, this.selected = false});
+
+  final bool selected;
 
   final Conversation chat;
   final VoidCallback onTap;
@@ -152,8 +207,9 @@ class _ChatTile extends StatelessWidget {
     final item = chat.item;
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: selected ? AppColors.mint : Colors.white,
         borderRadius: BorderRadius.circular(22),
+        border: selected ? Border.all(color: AppColors.primaryLight, width: 1.5) : null,
         boxShadow: softShadow(AppColors.primaryDark, 0.5),
       ),
       child: Material(

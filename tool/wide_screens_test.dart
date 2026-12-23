@@ -16,6 +16,7 @@ import 'package:badel/screens/home_shell.dart';
 import 'package:badel/screens/item_screen.dart';
 import 'package:badel/screens/onboarding_screen.dart';
 import 'package:badel/screens/post_item_screen.dart';
+import 'package:badel/screens/user_screen.dart';
 import 'package:badel/settings.dart';
 import 'package:badel/theme.dart';
 import 'package:badel/widgets/app_icons.dart';
@@ -194,11 +195,37 @@ void main() {
         await _settle(tester);
         await _save(tester, 'build/wide/$name-$screen.png');
       }
+      if (size.width >= 900) {
+        await tester.tap(find.byIcon(AppIcons.chats).last);
+        await _settle(tester);
+        await tester.tap(find.text('عمر خالد').first);
+        await _settle(tester);
+        await _save(tester, 'build/wide/$name-chats2.png');
+      }
       await shot('item', ItemScreen(item: items[0]));
+      await shot('user', const UserScreen(userId: 'u1'));
       await shot('post', const PostItemScreen());
       await shot('chat', ChatScreen(conversation: conversation));
       await shot('auth', const AuthScreen());
       await shot('edit', const EditProfileScreen());
+      await tester.runAsync(
+        () => repo.saveItem(
+          title: 'بلايستيشن 4',
+          description: 'مع يدّين',
+          category: 'games',
+          condition: 'good',
+          city: '250092',
+          wants: 'آيباد',
+          keepImages: const [],
+          newPhotos: const [],
+        ),
+      );
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(_app(settings, repo, const HomeShell()));
+      await _settle(tester);
+      await tester.tap(find.byIcon(AppIcons.profile).last);
+      await _settle(tester);
+      await _save(tester, 'build/wide/$name-profile2.png');
       await shot('intro', const OnboardingScreen());
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 5));

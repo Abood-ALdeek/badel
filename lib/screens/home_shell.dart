@@ -17,6 +17,7 @@ import 'profile_screen.dart';
 import 'saved_screen.dart';
 import '../widgets/app_icons.dart';
 import '../widgets/layout.dart';
+import '../data/catalog.dart';
 
 /// Main screen with the bottom bar: Home, Saved, Post (+), Chats, Profile.
 class HomeShell extends StatefulWidget {
@@ -233,46 +234,125 @@ class _SideBar extends StatelessWidget {
       child: SafeArea(
         child: SizedBox(
           width: 232,
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 22, 16, 22),
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6),
-                child: Row(
-                  children: [
-                    const AppLogo(size: 40),
-                    const SizedBox(width: 10),
-                    Text(s.appName, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 26),
-              for (final (i, item) in items.indexed)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 6),
-                  child: ListTile(
-                    selected: i == index,
-                    selectedTileColor: AppColors.mint,
-                    selectedColor: AppColors.primary,
-                    iconColor: AppColors.muted,
-                    textColor: AppColors.muted,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 14),
-                    onTap: () => onTap(i),
-                    leading: Icon(i == index ? item.$2 : item.$1, size: 24),
-                    title: Text(
-                      item.$3,
-                      style: TextStyle(fontSize: 15, fontWeight: i == index ? FontWeight.w800 : FontWeight.w600),
-                    ),
-                    trailing: item.$4 > 0
-                        ? Badge(backgroundColor: AppColors.coral, label: Text(item.$4 > 9 ? '9+' : '${item.$4}'))
-                        : null,
+          child: CustomScrollView(
+            slivers: [
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 22, 16, 16),
+                  child: Column(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        child: Row(
+                          children: [
+                            const AppLogo(size: 40),
+                            const SizedBox(width: 10),
+                            Text(s.appName, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 26),
+                      for (final (i, item) in items.indexed)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 6),
+                          child: ListTile(
+                            selected: i == index,
+                            selectedTileColor: AppColors.mint,
+                            selectedColor: AppColors.primary,
+                            iconColor: AppColors.muted,
+                            textColor: AppColors.muted,
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                            contentPadding: const EdgeInsets.symmetric(horizontal: 14),
+                            onTap: () => onTap(i),
+                            leading: Icon(i == index ? item.$2 : item.$1, size: 24),
+                            title: Text(
+                              item.$3,
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: i == index ? FontWeight.w800 : FontWeight.w600,
+                              ),
+                            ),
+                            trailing: item.$4 > 0
+                                ? Badge(
+                                    backgroundColor: AppColors.coral,
+                                    label: Text(item.$4 > 9 ? '9+' : '${item.$4}'),
+                                  )
+                                : null,
+                          ),
+                        ),
+                      const SizedBox(height: 16),
+                      GradientButton(label: s.postNow, icon: Icons.add_rounded, shine: false, onPressed: onPost),
+                      const Spacer(),
+                      const SizedBox(height: 16),
+                      _SideAccount(onTap: () => onTap(3)),
+                    ],
                   ),
                 ),
-              const SizedBox(height: 16),
-              GradientButton(label: s.postNow, icon: Icons.add_rounded, shine: false, onPressed: onPost),
+              ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Who is signed in, at the bottom of the side menu (or a log-in button).
+class _SideAccount extends StatelessWidget {
+  const _SideAccount({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = S.of(context);
+    final me = context.repo.me;
+    if (me == null) {
+      return SizedBox(
+        width: double.infinity,
+        height: 48,
+        child: OutlinedButton.icon(
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AuthScreen())),
+          style: OutlinedButton.styleFrom(
+            side: const BorderSide(color: AppColors.line, width: 1.4),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          ),
+          icon: const Icon(Icons.login_rounded, size: 20),
+          label: Text(s.login, style: const TextStyle(fontWeight: FontWeight.w800)),
+        ),
+      );
+    }
+    return Pressable(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(18)),
+        child: Row(
+          children: [
+            Avatar(profile: me, size: 42),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    me.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
+                  ),
+                  if (me.city.isNotEmpty)
+                    Text(
+                      cityLabel(me.city, s.ar),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: AppColors.muted, fontSize: 12),
+                    ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );

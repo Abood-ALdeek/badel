@@ -33,6 +33,9 @@ class _Photo {
   final String? url;
   final Uint8List? bytes;
   final String ext;
+
+  /// Address the item card can show, for the live preview.
+  late final String source = url ?? MemoryPhotos.put(bytes!);
 }
 
 class _PostItemScreenState extends State<PostItemScreen> {
@@ -193,6 +196,9 @@ class _PostItemScreenState extends State<PostItemScreen> {
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
+    // Computers also get a live preview beside the form.
+    final roomy = MediaQuery.sizeOf(context).width >= 1120;
+    final side = roomy ? 32.0 : sidePad(context);
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) async {
@@ -211,172 +217,175 @@ class _PostItemScreenState extends State<PostItemScreen> {
         ),
         body: Form(
           key: _form,
-          child: ListView(
-            padding: EdgeInsets.fromLTRB(sidePad(context), 4, sidePad(context), 30),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _Section(
-                icon: Icons.photo_library_rounded,
-                title: s.photos,
-                subtitle: s.photosHint(maxPhotos),
-                error: _tried && _photos.isEmpty,
-                child: SizedBox(
-                  height: 112,
-                  child: ReorderableListView.builder(
-                    scrollDirection: Axis.horizontal,
-                    buildDefaultDragHandles: false,
-                    proxyDecorator: (child, _, _) => Material(color: Colors.transparent, child: child),
-                    itemCount: _photos.length + (_photos.length < maxPhotos ? 1 : 0),
-                    onReorderItem: (from, to) {
-                      if (from >= _photos.length) return;
-                      if (to >= _photos.length) to = _photos.length - 1;
-                      setState(() {
-                        _photos.insert(to, _photos.removeAt(from));
-                        _dirty = true;
-                      });
-                    },
-                    itemBuilder: (context, i) {
-                      if (i == _photos.length) {
-                        return Padding(
-                          key: const ValueKey('add'),
-                          padding: const EdgeInsetsDirectional.only(end: 10),
-                          child: _AddPhotoTile(label: s.addPhoto, onTap: _addPhoto),
-                        );
-                      }
-                      final p = _photos[i];
-                      return ReorderableDelayedDragStartListener(
-                        key: ObjectKey(p),
-                        index: i,
-                        child: Padding(
-                          padding: const EdgeInsetsDirectional.only(end: 10),
-                          child: _PhotoTile(
-                            photo: p,
-                            category: _category ?? 'other',
-                            cover: i == 0 ? s.cover : null,
-                            onRemove: () => setState(() {
-                              _photos.remove(p);
+              Expanded(
+                child: ListView(
+                  padding: EdgeInsets.fromLTRB(side, 4, side, 30),
+                  children: [
+                    _Section(
+                      icon: Icons.photo_library_rounded,
+                      title: s.photos,
+                      subtitle: s.photosHint(maxPhotos),
+                      error: _tried && _photos.isEmpty,
+                      child: SizedBox(
+                        height: 112,
+                        child: ReorderableListView.builder(
+                          scrollDirection: Axis.horizontal,
+                          buildDefaultDragHandles: false,
+                          proxyDecorator: (child, _, _) => Material(color: Colors.transparent, child: child),
+                          itemCount: _photos.length + (_photos.length < maxPhotos ? 1 : 0),
+                          onReorderItem: (from, to) {
+                            if (from >= _photos.length) return;
+                            if (to >= _photos.length) to = _photos.length - 1;
+                            setState(() {
+                              _photos.insert(to, _photos.removeAt(from));
                               _dirty = true;
-                            }),
+                            });
+                          },
+                          itemBuilder: (context, i) {
+                            if (i == _photos.length) {
+                              return Padding(
+                                key: const ValueKey('add'),
+                                padding: const EdgeInsetsDirectional.only(end: 10),
+                                child: _AddPhotoTile(label: s.addPhoto, onTap: _addPhoto),
+                              );
+                            }
+                            final p = _photos[i];
+                            return ReorderableDelayedDragStartListener(
+                              key: ObjectKey(p),
+                              index: i,
+                              child: Padding(
+                                padding: const EdgeInsetsDirectional.only(end: 10),
+                                child: _PhotoTile(
+                                  photo: p,
+                                  category: _category ?? 'other',
+                                  cover: i == 0 ? s.cover : null,
+                                  onRemove: () => setState(() {
+                                    _photos.remove(p);
+                                    _dirty = true;
+                                  }),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+                    _Section(
+                      icon: Icons.edit_note_rounded,
+                      title: s.title,
+                      child: Column(
+                        children: [
+                          TextFormField(
+                            controller: _title,
+                            maxLength: 70,
+                            textCapitalization: TextCapitalization.sentences,
+                            decoration: InputDecoration(hintText: s.titleHint, counterText: ''),
+                            validator: (v) => (v ?? '').trim().length < 3 ? s.required : null,
                           ),
+                          const SizedBox(height: 12),
+                          TextFormField(
+                            controller: _description,
+                            maxLines: 4,
+                            minLines: 3,
+                            maxLength: 1000,
+                            textCapitalization: TextCapitalization.sentences,
+                            decoration: InputDecoration(hintText: '${s.description}: ${s.descriptionHint}'),
+                          ),
+                        ],
+                      ),
+                    ),
+                    _Section(
+                      icon: Icons.swap_horiz_rounded,
+                      title: s.wantsInReturn,
+                      child: TextFormField(
+                        controller: _wants,
+                        maxLength: 120,
+                        decoration: InputDecoration(
+                          hintText: s.wantsHint,
+                          counterText: '',
+                          prefixIcon: const Icon(Icons.redeem_rounded, color: AppColors.primary),
                         ),
-                      );
-                    },
-                  ),
-                ),
-              ),
-              _Section(
-                icon: Icons.edit_note_rounded,
-                title: s.title,
-                child: Column(
-                  children: [
-                    TextFormField(
-                      controller: _title,
-                      maxLength: 70,
-                      textCapitalization: TextCapitalization.sentences,
-                      decoration: InputDecoration(hintText: s.titleHint, counterText: ''),
-                      validator: (v) => (v ?? '').trim().length < 3 ? s.required : null,
+                        validator: (v) => (v ?? '').trim().length < 2 ? s.required : null,
+                      ),
                     ),
-                    const SizedBox(height: 12),
-                    TextFormField(
-                      controller: _description,
-                      maxLines: 4,
-                      minLines: 3,
-                      maxLength: 1000,
-                      textCapitalization: TextCapitalization.sentences,
-                      decoration: InputDecoration(hintText: '${s.description}: ${s.descriptionHint}'),
+                    _Section(
+                      icon: Icons.category_rounded,
+                      title: s.category,
+                      error: _tried && _category == null,
+                      child: GridView.count(
+                        crossAxisCount: 4,
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        mainAxisSpacing: 12,
+                        crossAxisSpacing: 8,
+                        childAspectRatio: 0.82,
+                        children: [
+                          for (final c in categories)
+                            _CategoryOption(
+                              category: c,
+                              selected: _category == c.id,
+                              onTap: () => setState(() {
+                                _category = c.id;
+                                _dirty = true;
+                              }),
+                            ),
+                        ],
+                      ),
                     ),
-                  ],
-                ),
-              ),
-              _Section(
-                icon: Icons.swap_horiz_rounded,
-                title: s.wantsInReturn,
-                child: TextFormField(
-                  controller: _wants,
-                  maxLength: 120,
-                  decoration: InputDecoration(
-                    hintText: s.wantsHint,
-                    counterText: '',
-                    prefixIcon: const Icon(Icons.redeem_rounded, color: AppColors.primary),
-                  ),
-                  validator: (v) => (v ?? '').trim().length < 2 ? s.required : null,
-                ),
-              ),
-              _Section(
-                icon: Icons.category_rounded,
-                title: s.category,
-                error: _tried && _category == null,
-                child: GridView.count(
-                  crossAxisCount: 4,
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  mainAxisSpacing: 12,
-                  crossAxisSpacing: 8,
-                  childAspectRatio: 0.82,
-                  children: [
-                    for (final c in categories)
-                      _CategoryOption(
-                        category: c,
-                        selected: _category == c.id,
-                        onTap: () => setState(() {
-                          _category = c.id;
+                    _Section(
+                      icon: Icons.auto_awesome_rounded,
+                      title: s.condition,
+                      error: _tried && _condition == null,
+                      child: Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          for (final c in conditions)
+                            ChoiceChip(
+                              label: Text(c.label(s.ar)),
+                              selected: _condition == c.id,
+                              showCheckmark: false,
+                              avatar: Icon(Icons.circle, size: 10, color: _condition == c.id ? Colors.white : c.color),
+                              selectedColor: c.color,
+                              backgroundColor: AppColors.background,
+                              labelStyle: TextStyle(
+                                fontWeight: FontWeight.w700,
+                                color: _condition == c.id ? Colors.white : AppColors.ink,
+                              ),
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                              onSelected: (_) => setState(() {
+                                _condition = c.id;
+                                _dirty = true;
+                              }),
+                            ),
+                        ],
+                      ),
+                    ),
+                    _Section(
+                      icon: Icons.location_on_rounded,
+                      title: s.city,
+                      error: _tried && _city == null,
+                      child: CityField(
+                        country: widget.existing?.country ?? context.repo.country,
+                        initialValue: _city,
+                        onChanged: (v) => setState(() {
+                          _city = v;
                           _dirty = true;
                         }),
                       ),
+                    ),
                   ],
                 ),
               ),
-              _Section(
-                icon: Icons.auto_awesome_rounded,
-                title: s.condition,
-                error: _tried && _condition == null,
-                child: Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    for (final c in conditions)
-                      ChoiceChip(
-                        label: Text(c.label(s.ar)),
-                        selected: _condition == c.id,
-                        showCheckmark: false,
-                        avatar: Icon(Icons.circle, size: 10, color: _condition == c.id ? Colors.white : c.color),
-                        selectedColor: c.color,
-                        backgroundColor: AppColors.background,
-                        labelStyle: TextStyle(
-                          fontWeight: FontWeight.w700,
-                          color: _condition == c.id ? Colors.white : AppColors.ink,
-                        ),
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                        onSelected: (_) => setState(() {
-                          _condition = c.id;
-                          _dirty = true;
-                        }),
-                      ),
-                  ],
-                ),
-              ),
-              _Section(
-                icon: Icons.location_on_rounded,
-                title: s.city,
-                error: _tried && _city == null,
-                child: CityField(
-                  country: widget.existing?.country ?? context.repo.country,
-                  initialValue: _city,
-                  onChanged: (v) => setState(() {
-                    _city = v;
-                    _dirty = true;
-                  }),
-                ),
-              ),
+              if (roomy) SizedBox(width: 340, child: _preview(s)),
             ],
           ),
         ),
         bottomNavigationBar: Container(
-          padding: EdgeInsets.fromLTRB(
-            sidePad(context),
-            12,
-            sidePad(context),
-            12 + MediaQuery.paddingOf(context).bottom,
-          ),
+          padding: EdgeInsets.fromLTRB(side, 12, side, 12 + MediaQuery.paddingOf(context).bottom),
           decoration: BoxDecoration(
             color: Colors.white,
             boxShadow: [
@@ -393,6 +402,43 @@ class _PostItemScreenState extends State<PostItemScreen> {
       ),
     );
   }
+
+  /// The post as others will see it, updated while typing.
+  Widget _preview(S s) => ListenableBuilder(
+    listenable: Listenable.merge([_title, _wants]),
+    builder: (context, _) => SingleChildScrollView(
+      padding: const EdgeInsetsDirectional.fromSTEB(0, 4, 32, 30),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(s.preview, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+          const SizedBox(height: 12),
+          IgnorePointer(
+            child: AspectRatio(
+              aspectRatio: 0.66,
+              child: ItemCard(
+                item: Item(
+                  id: 'preview',
+                  ownerId: '',
+                  title: _title.text.trim().isEmpty ? s.title : _title.text.trim(),
+                  description: '',
+                  category: _category ?? 'other',
+                  condition: _condition ?? conditions.first.id,
+                  city: _city ?? '',
+                  wants: _wants.text.trim().isEmpty ? s.wantsInReturn : _wants.text.trim(),
+                  images: [if (_photos.isNotEmpty) _photos.first.source],
+                  createdAt: DateTime.now(),
+                  country: context.repo.country,
+                ),
+                onTap: () {},
+                showFavorite: false,
+              ),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 class _Section extends StatelessWidget {

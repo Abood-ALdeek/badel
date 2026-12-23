@@ -611,7 +611,7 @@ class _ItemScreenState extends State<ItemScreen> {
     Widget actions,
     List<Widget> similar,
   ) => Scaffold(
-    backgroundColor: Colors.white,
+    backgroundColor: AppColors.background,
     body: MaxWidth(
       width: 1240,
       child: CustomScrollView(
@@ -642,9 +642,12 @@ class _ItemScreenState extends State<ItemScreen> {
                       ],
                     ),
                   ),
-                  const SizedBox(width: 36),
+                  const SizedBox(width: 24),
                   Expanded(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: details),
+                    child: SectionCard(
+                      padding: const EdgeInsets.all(26),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: details),
+                    ),
                   ),
                 ],
               ),
@@ -716,7 +719,7 @@ class _BottomActions extends StatelessWidget {
     return Container(
       padding: wide ? EdgeInsets.zero : EdgeInsets.fromLTRB(20, 12, 20, 12 + MediaQuery.paddingOf(context).bottom),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: wide ? null : Colors.white,
         boxShadow: wide
             ? null
             : [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 20, offset: const Offset(0, -4))],
