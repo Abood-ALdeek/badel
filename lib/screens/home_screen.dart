@@ -18,6 +18,7 @@ import '../widgets/geo_pickers.dart';
 import '../widgets/app_icons.dart';
 import '../widgets/layout.dart';
 import '../widgets/how_it_works.dart';
+import '../widgets/fillers.dart';
 
 /// Feed of items with search, categories and filters.
 class HomeScreen extends StatefulWidget {
@@ -204,6 +205,8 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _feed(BuildContext context, S s, Repository repo, bool filtering) {
+    // Computers have room to spare while there are only a few items.
+    final few = isWide(context) && !filtering && _items.length < 10;
     return RefreshIndicator(
       onRefresh: _load,
       color: AppColors.primary,
@@ -333,7 +336,11 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
             )
           else
-            SliverPadding(padding: const EdgeInsets.symmetric(horizontal: 20), sliver: itemGrid(_items, _open)),
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              sliver: itemGrid(_items, _open, onAdd: few ? widget.onPost : null),
+            ),
+          if (few && !_loading && _error == null) SliverToBoxAdapter(child: SwapIdeas(onPost: widget.onPost)),
           SliverToBoxAdapter(
             child: SizedBox(
               height: 120,
@@ -407,6 +414,8 @@ class _Header extends StatelessWidget {
                 child: Spin(child: AppLogo(size: 190, background: LogoBackground.none)),
               ),
             ),
+            if (MediaQuery.sizeOf(context).width >= 1300)
+              PositionedDirectional(end: 250, top: top + 22, child: const FloatingIcons()),
             Padding(
               padding: wide ? EdgeInsets.fromLTRB(32, top + 20, 32, 34) : EdgeInsets.fromLTRB(20, top + 12, 20, 22),
               child: Column(

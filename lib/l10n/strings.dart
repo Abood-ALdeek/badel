@@ -136,6 +136,16 @@ class S {
   String get helloGuest => _t('Hi there 👋', 'أهلاً وسهلاً 👋');
   String get homeSub =>
       _t('One thing for another, with people in your country, without money.', 'غرض مقابل غرض، مع ناس من بلدك، وبدون فلوس.');
+  String get ideasTitle => _t('Swap ideas', 'أفكار للتبديل');
+  String get ideasBody => _t('Not sure what to post? Start with one of these.', 'مش عارف شو تنشر؟ ابدأ بوحدة من هدول.');
+  String get ideaPhone => _t('Your old phone for a laptop', 'تلفونك القديم مقابل لابتوب');
+  String get ideaBooks => _t('Books you finished for a game', 'كتب خلّصتها مقابل لعبة');
+  String get ideaBike => _t('A bike for sports gear', 'بسكليت مقابل عدّة رياضة');
+  String get ideaSofa => _t('A sofa for a washing machine', 'كنباية مقابل غسالة');
+  String get ideaCamera => _t('A camera for a tablet', 'كاميرا مقابل تابلت');
+  String get ideaGuitar => _t('A guitar for a watch', 'جيتار مقابل ساعة');
+  String get addTileTitle => _t('Your item here', 'غرضك هون');
+  String get addTileBody => _t('Post something you don’t use.', 'انشر إشي ما بتستعمله.');
   String get howTitle => _t('How swapping works', 'كيف بتبدّل');
   String get howPost => _t('Post what you have', 'انشر اللي عندك');
   String get howPostBody => _t('Add photos and say what you want for it.', 'حط صور واكتب شو بدّك مقابله.');

@@ -9,10 +9,13 @@ import '../widgets/ui.dart';
 import 'item_screen.dart';
 import '../widgets/layout.dart';
 import '../widgets/motion.dart';
+import '../widgets/fillers.dart';
 
 /// Items the person tapped the heart on.
 class SavedScreen extends StatefulWidget {
-  const SavedScreen({super.key});
+  const SavedScreen({super.key, required this.onPost});
+
+  final VoidCallback onPost;
 
   @override
   State<SavedScreen> createState() => _SavedScreenState();
@@ -92,8 +95,8 @@ class _SavedScreenState extends State<SavedScreen> {
           else if (items == null)
             const SliverPadding(padding: EdgeInsets.symmetric(horizontal: 20), sliver: ShimmerGrid(count: 4))
           else if (items.isEmpty)
-            SliverFillRemaining(
-              hasScrollBody: false,
+            _EmptyArea(
+              fill: !isWide(context),
               child: Center(
                 child: EmptyState(
                   icon: Icons.favorite_border_rounded,
@@ -108,11 +111,25 @@ class _SavedScreenState extends State<SavedScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 20),
               sliver: itemGrid(items, (i) => Navigator.of(context).push(itemRoute(i))),
             ),
-          const SliverToBoxAdapter(child: SizedBox(height: 120)),
+          if (isWide(context) && items != null && items.length < 6)
+            SliverToBoxAdapter(child: SwapIdeas(onPost: widget.onPost)),
+          SliverToBoxAdapter(child: SizedBox(height: isWide(context) ? 40 : 120)),
         ],
       ),
     );
   }
+}
+
+/// Fills the rest of the screen, or just its own height when more follows.
+class _EmptyArea extends StatelessWidget {
+  const _EmptyArea({required this.fill, required this.child});
+
+  final bool fill;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      fill ? SliverFillRemaining(hasScrollBody: false, child: child) : SliverToBoxAdapter(child: child);
 }
 
 /// Big page title used by the tab screens.

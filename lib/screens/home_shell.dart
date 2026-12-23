@@ -18,6 +18,7 @@ import 'saved_screen.dart';
 import '../widgets/app_icons.dart';
 import '../widgets/layout.dart';
 import '../data/catalog.dart';
+import '../widgets/fillers.dart';
 
 /// Main screen with the bottom bar: Home, Saved, Post (+), Chats, Profile.
 class HomeShell extends StatefulWidget {
@@ -81,7 +82,7 @@ class _HomeShellState extends State<HomeShell> {
         Widget guard(Widget child) => signedIn ? child : const _LoginWall();
         final pages = [
           HomeScreen(onPost: _post),
-          guard(const SavedScreen()),
+          guard(SavedScreen(onPost: _post)),
           guard(const ChatsScreen()),
           guard(ProfileScreen(onPost: _post)),
         ];
@@ -284,6 +285,7 @@ class _SideBar extends StatelessWidget {
                       const SizedBox(height: 16),
                       GradientButton(label: s.postNow, icon: Icons.add_rounded, shine: false, onPressed: onPost),
                       const Spacer(),
+                      if (MediaQuery.sizeOf(context).height >= 780) ...[const SizedBox(height: 16), const SafetyCard()],
                       const SizedBox(height: 16),
                       _SideAccount(onTap: () => onTap(3)),
                     ],

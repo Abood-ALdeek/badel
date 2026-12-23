@@ -17,6 +17,7 @@ import 'blocked_users_screen.dart';
 import '../config.dart';
 import '../widgets/how_it_works.dart';
 import '../widgets/layout.dart';
+import '../widgets/fillers.dart';
 
 /// The signed-in person's own page: their items, stats and settings.
 class ProfileScreen extends StatefulWidget {
@@ -253,7 +254,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
         : CustomScrollView(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            slivers: [itemGrid(shown, (i) => Navigator.of(context).push(itemRoute(i)), showFavorite: false)],
+            slivers: [
+              itemGrid(
+                shown,
+                (i) => Navigator.of(context).push(itemRoute(i)),
+                showFavorite: false,
+                onAdd: _showSwapped ? null : widget.onPost,
+              ),
+            ],
           );
     final main = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -274,7 +282,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       SliverToBoxAdapter(child: header),
       SliverToBoxAdapter(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 26, 20, 40),
+          padding: const EdgeInsets.fromLTRB(20, 26, 20, 0),
           child: MediaQuery.sizeOf(context).width >= 1160
               ? Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -287,6 +295,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               : Column(children: [main, const SizedBox(height: 28), aside]),
         ),
       ),
+      if ((shown?.length ?? 0) < 6) SliverToBoxAdapter(child: SwapIdeas(onPost: widget.onPost)),
+      const SliverToBoxAdapter(child: SizedBox(height: 40)),
     ];
   }
 }
@@ -307,7 +317,7 @@ class _EmptyItems extends StatelessWidget {
         children: [
           Text(s.noItemsYet, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
           const SizedBox(height: 22),
-          const HowItWorks(),
+          const HowItWorks(across: true),
           if (onPost != null) ...[
             const SizedBox(height: 28),
             GradientButton(label: s.postFirst, icon: Icons.add_rounded, expand: false, onPressed: onPost),
@@ -479,6 +489,7 @@ class ProfileHeader extends StatelessWidget {
                     child: ClipRect(child: DriftingBlobs()),
                   ),
                 ),
+                const PositionedDirectional(end: 40, top: 22, child: FloatingIcons(width: 320)),
                 if (leading != null) PositionedDirectional(top: 12, start: 12, child: leading!),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(32, 108, 32, 26),

@@ -8,6 +8,7 @@ import '../theme.dart';
 import '../widgets/ui.dart';
 import 'chat_screen.dart';
 import '../widgets/layout.dart';
+import '../widgets/how_it_works.dart';
 
 /// List of the person's chats, newest first.
 class ChatsScreen extends StatefulWidget {
@@ -95,7 +96,14 @@ class _ChatsScreenState extends State<ChatsScreen> {
                         color: Colors.white,
                         child: Center(
                           child: SingleChildScrollView(
-                            child: EmptyState(icon: Icons.forum_rounded, title: s.pickChat, body: s.pickChatBody),
+                            padding: const EdgeInsets.symmetric(horizontal: 36, vertical: 20),
+                            child: Column(
+                              children: [
+                                EmptyState(icon: Icons.forum_rounded, title: s.pickChat, body: s.pickChatBody),
+                                const SizedBox(height: 14),
+                                const HowItWorks(across: true),
+                              ],
+                            ),
                           ),
                         ),
                       )
@@ -163,12 +171,30 @@ class _ChatsScreenState extends State<ChatsScreen> {
                   const Padding(padding: EdgeInsets.symmetric(horizontal: 20), child: Shimmer(height: 84, radius: 22)),
             )
           else if (chats.isEmpty)
-            SliverFillRemaining(
-              hasScrollBody: false,
-              child: Center(
-                child: EmptyState(icon: Icons.chat_bubble_outline_rounded, title: s.chatsEmpty, body: s.chatsEmptyBody),
-              ),
-            )
+            if (isWide(context))
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 50, 20, 0),
+                  child: Column(
+                    children: [
+                      EmptyState(icon: Icons.chat_bubble_outline_rounded, title: s.chatsEmpty, body: s.chatsEmptyBody),
+                      const SizedBox(height: 20),
+                      const MaxWidth(width: 900, child: HowItWorks(across: true)),
+                    ],
+                  ),
+                ),
+              )
+            else
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: Center(
+                  child: EmptyState(
+                    icon: Icons.chat_bubble_outline_rounded,
+                    title: s.chatsEmpty,
+                    body: s.chatsEmptyBody,
+                  ),
+                ),
+              )
           else
             SliverPadding(
               padding: const EdgeInsets.symmetric(horizontal: 20),

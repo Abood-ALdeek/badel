@@ -79,7 +79,7 @@ Future<void> _settle(WidgetTester tester, [int rounds = 8]) async {
   }
 }
 
-Future<(AppSettings, _ShowcaseRepo)> _setup(WidgetTester tester) async {
+Future<(AppSettings, _ShowcaseRepo)> _setup(WidgetTester tester, {bool seed = true}) async {
   tester.view.physicalSize = _size;
   tester.view.devicePixelRatio = 1;
   // ignore: invalid_use_of_visible_for_testing_member
@@ -89,6 +89,7 @@ Future<(AppSettings, _ShowcaseRepo)> _setup(WidgetTester tester) async {
   await tester.runAsync(Geo.init);
   final repo = _ShowcaseRepo();
   await tester.runAsync(() => repo.signUp(name: 'عبود', email: 'me@badel.app', password: '123456', city: '250092'));
+  if (!seed) return (settings, repo);
   final now = DateTime.now();
   const people = [
     Profile(id: 'u1', name: 'سارة أحمد', city: '250439'),
@@ -201,6 +202,23 @@ void main() {
         await tester.tap(find.text('عمر خالد').first);
         await _settle(tester);
         await _save(tester, 'build/wide/$name-chats2.png');
+      }
+      if (size.width >= 900) {
+        final (_, empty) = await _setup(tester, seed: false);
+        for (final (icon, screen) in [
+          (AppIcons.homeOn, 'home0'),
+          (AppIcons.saved, 'saved0'),
+          (AppIcons.chats, 'chats0'),
+        ]) {
+          await tester.pumpWidget(const SizedBox());
+          await tester.pumpWidget(_app(settings, empty, const HomeShell()));
+          await _settle(tester);
+          if (screen != 'home0') await tester.tap(find.byIcon(icon).last);
+          await _settle(tester);
+          if (screen == 'home0') await tester.drag(find.byType(CustomScrollView).last, const Offset(0, -420));
+          await _settle(tester);
+          await _save(tester, 'build/wide/$name-$screen.png');
+        }
       }
       await shot('item', ItemScreen(item: items[0]));
       await shot('user', const UserScreen(userId: 'u1'));

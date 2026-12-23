@@ -17,6 +17,7 @@ import 'motion.dart';
 import '../config.dart';
 import 'app_icons.dart';
 import 'layout.dart';
+import 'fillers.dart';
 
 /// Shows a photo from a URL, from memory (demo mode), or the category art
 /// when there is no photo.
@@ -593,16 +594,20 @@ class _Pill extends StatelessWidget {
 }
 
 /// Grid of items with the standard spacing.
-SliverGrid itemGrid(List<Item> items, void Function(Item) onTap, {bool showFavorite = true}) => SliverGrid(
-  gridDelegate: const ItemGridDelegate(),
-  delegate: SliverChildBuilderDelegate(
-    (context, i) => AppearIn(
-      index: i,
-      child: ItemCard(item: items[i], onTap: () => onTap(items[i]), showFavorite: showFavorite),
-    ),
-    childCount: items.length,
-  ),
-);
+/// With [onAdd] the grid ends in a tile that opens the post form.
+SliverGrid itemGrid(List<Item> items, void Function(Item) onTap, {bool showFavorite = true, VoidCallback? onAdd}) =>
+    SliverGrid(
+      gridDelegate: const ItemGridDelegate(),
+      delegate: SliverChildBuilderDelegate(
+        (context, i) => AppearIn(
+          index: i,
+          child: i == items.length
+              ? AddTile(onTap: onAdd!)
+              : ItemCard(item: items[i], onTap: () => onTap(items[i]), showFavorite: showFavorite),
+        ),
+        childCount: items.length + (onAdd == null ? 0 : 1),
+      ),
+    );
 
 /// Loading placeholder grid with a soft shimmer.
 class ShimmerGrid extends StatelessWidget {
