@@ -61,6 +61,9 @@ class _ItemScreenState extends State<ItemScreen> {
   /// Keeps the current photo when the window changes layout.
   final _pagerKey = GlobalKey();
 
+  /// Width / height of the first photo; the frame takes its shape.
+  double _shape = 1;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -240,6 +243,12 @@ class _ItemScreenState extends State<ItemScreen> {
     SharePlus.instance.share(ShareParams(text: s.shareText(_item.title, _item.wants)));
   }
 
+  void _onShape(double shape) {
+    if ((shape - _shape).abs() > 0.01) setState(() => _shape = shape);
+  }
+
+  void _goTo(int i) => _pages.animateToPage(i, duration: const Duration(milliseconds: 380), curve: Curves.easeOutCubic);
+
   void _openPhoto(int index) {
     if (_item.images.isEmpty) return;
     Navigator.of(context).push(
@@ -265,6 +274,7 @@ class _ItemScreenState extends State<ItemScreen> {
     final item = _item;
     final cat = categoryById(item.category);
     final photoCount = item.images.isEmpty ? 1 : item.images.length;
+    final wide = isWide(context);
     return ListenableBuilder(
       listenable: context.repo,
       builder: (context, _) {
@@ -293,35 +303,53 @@ class _ItemScreenState extends State<ItemScreen> {
                     source: item.images.isEmpty ? '' : item.images[i],
                     category: item.category,
                     iconSize: 90,
-                    full: true,
-                    fullPadding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top, bottom: 26),
+                    maxCrop: 0.2,
+                    padding: wide
+                        ? EdgeInsets.zero
+                        : EdgeInsets.only(top: MediaQuery.paddingOf(context).top, bottom: 26),
+                    onShape: i == 0 && item.images.isNotEmpty ? _onShape : null,
                   ),
                 );
                 return photo;
               },
             ),
-            // Fade at the bottom so the sheet edge looks soft.
-            const IgnorePointer(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Color(0x8C000000),
-                      Color(0x33000000),
-                      Colors.transparent,
-                      Colors.transparent,
-                      Color(0x22000000),
-                    ],
-                    stops: [0, 0.12, 0.3, 0.75, 1],
+            // Phones: shade behind the clock and the buttons.
+            if (!wide)
+              const IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Color(0x8C000000),
+                        Color(0x33000000),
+                        Colors.transparent,
+                        Colors.transparent,
+                        Color(0x22000000),
+                      ],
+                      stops: [0, 0.12, 0.3, 0.75, 1],
+                    ),
                   ),
                 ),
               ),
-            ),
+            if (photoCount > 1 && wide) ...[
+              PositionedDirectional(
+                start: 14,
+                top: 0,
+                bottom: 0,
+                child: _PhotoArrow(forward: false, onTap: _photo > 0 ? () => _goTo(_photo - 1) : null),
+              ),
+              PositionedDirectional(
+                end: 14,
+                top: 0,
+                bottom: 0,
+                child: _PhotoArrow(forward: true, onTap: _photo < photoCount - 1 ? () => _goTo(_photo + 1) : null),
+              ),
+            ],
             if (photoCount > 1)
               Positioned(
-                bottom: 36,
+                bottom: wide ? 20 : 36,
                 left: 0,
                 right: 0,
                 child: Row(
@@ -343,8 +371,8 @@ class _ItemScreenState extends State<ItemScreen> {
               ),
             if (item.images.isNotEmpty)
               PositionedDirectional(
-                bottom: 32,
-                end: 16,
+                bottom: wide ? 14 : 32,
+                end: 14,
                 child: IgnorePointer(
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
@@ -368,38 +396,22 @@ class _ItemScreenState extends State<ItemScreen> {
               ),
           ],
         );
+        final thumbnails = item.images.length > 1
+            ? _Thumbnails(images: item.images, category: item.category, selected: _photo, onTap: _goTo)
+            : null;
         final details = _stagger([
-          if (item.images.length > 1) ...[
-            _Thumbnails(
-              images: item.images,
-              category: item.category,
-              selected: _photo,
-              onTap: (i) =>
-                  _pages.animateToPage(i, duration: const Duration(milliseconds: 380), curve: Curves.easeOutCubic),
-            ),
-            const SizedBox(height: 14),
+          if (thumbnails != null && !wide) ...[thumbnails, const SizedBox(height: 14)],
+          if (item.exchanged) ...[
+            _Tag(icon: Icons.check_circle_rounded, text: s.exchanged, color: AppColors.success),
+            const SizedBox(height: 10),
           ],
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              _Tag(icon: cat.icon, text: cat.label(s.ar), color: cat.color),
-              ConditionBadge(condition: item.condition),
-              if (item.exchanged) _Tag(icon: Icons.check_circle_rounded, text: s.exchanged, color: AppColors.success),
-            ],
+          Text(
+            item.title,
+            style: TextStyle(fontSize: wide ? 30 : 24, fontWeight: FontWeight.w900, height: 1.35),
           ),
-          const SizedBox(height: 12),
-          Text(item.title, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, height: 1.35)),
           const SizedBox(height: 6),
           Row(
             children: [
-              const Icon(AppIcons.pin, size: 17, color: AppColors.primary),
-              const SizedBox(width: 3),
-              Text(
-                cityLabel(item.city, s.ar),
-                style: const TextStyle(color: AppColors.muted, fontWeight: FontWeight.w600),
-              ),
-              const SizedBox(width: 14),
               const Icon(AppIcons.clock, size: 16, color: AppColors.muted),
               const SizedBox(width: 4),
               Text(
@@ -409,72 +421,36 @@ class _ItemScreenState extends State<ItemScreen> {
             ],
           ),
           const SizedBox(height: 18),
-          // What the owner wants.
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(colors: [AppColors.mint, AppColors.primaryLight.withValues(alpha: 0.12)]),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: AppColors.primary.withValues(alpha: 0.15)),
-            ),
+          IntrinsicHeight(
             child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Container(
-                  width: 46,
-                  height: 46,
-                  decoration: BoxDecoration(
-                    gradient: AppColors.actionGradient,
-                    borderRadius: BorderRadius.circular(15),
-                  ),
-                  child: const _SwapIcon(),
+                _Detail(icon: cat.icon, label: s.category, value: cat.label(s.ar), color: cat.color),
+                const SizedBox(width: 10),
+                _Detail(
+                  icon: Icons.auto_awesome_rounded,
+                  label: s.condition,
+                  value: conditionById(item.condition).label(s.ar),
+                  color: conditionById(item.condition).color,
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        s.wantsInReturn,
-                        style: const TextStyle(fontSize: 12.5, color: AppColors.primary, fontWeight: FontWeight.w700),
-                      ),
-                      Text(
-                        item.wants,
-                        style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w800, height: 1.4),
-                      ),
-                    ],
-                  ),
+                const SizedBox(width: 10),
+                _Detail(
+                  icon: Icons.location_city_rounded,
+                  label: s.city,
+                  value: cityLabel(item.city, s.ar),
+                  color: AppColors.primary,
                 ),
               ],
             ),
           ),
+          const SizedBox(height: 14),
+          _TradeCard(item: item),
           if (item.description.isNotEmpty) ...[
             const SizedBox(height: 22),
             Text(s.description, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
             const SizedBox(height: 6),
             Text(item.description, style: const TextStyle(fontSize: 15, height: 1.75, color: Color(0xFF3D3856))),
           ],
-          const SizedBox(height: 22),
-          Text(s.details, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              _Detail(icon: cat.icon, label: s.category, value: cat.label(s.ar), color: cat.color),
-              const SizedBox(width: 10),
-              _Detail(
-                icon: Icons.auto_awesome_rounded,
-                label: s.condition,
-                value: conditionById(item.condition).label(s.ar),
-                color: conditionById(item.condition).color,
-              ),
-              const SizedBox(width: 10),
-              _Detail(
-                icon: Icons.location_city_rounded,
-                label: s.city,
-                value: cityLabel(item.city, s.ar),
-                color: AppColors.primary,
-              ),
-            ],
-          ),
           const SizedBox(height: 22),
           Text(s.postedBy, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
           const SizedBox(height: 10),
@@ -489,27 +465,7 @@ class _ItemScreenState extends State<ItemScreen> {
                     ),
                   ),
           ),
-          const SizedBox(height: 16),
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: AppColors.accent.withValues(alpha: 0.10),
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Icon(AppIcons.shield, color: AppColors.warmInk, size: 22),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    s.safetyTip,
-                    style: const TextStyle(color: AppColors.warmInk, fontWeight: FontWeight.w600, height: 1.5),
-                  ),
-                ),
-              ],
-            ),
-          ),
+          if (!wide) ...[const SizedBox(height: 16), const _SafetyNote()],
         ]);
         final actions = _BottomActions(
           mine: _mine,
@@ -555,7 +511,9 @@ class _ItemScreenState extends State<ItemScreen> {
             ),
           ],
         ];
-        if (isWide(context)) return _wide(context, buttons, photos, details, actions, similar);
+        if (isWide(context)) {
+          return _wide(context, buttons, photos, thumbnails, details, actions, similar);
+        }
         return Scaffold(
           backgroundColor: Colors.white,
           body: CustomScrollView(
@@ -599,7 +557,8 @@ class _ItemScreenState extends State<ItemScreen> {
   /// Photo height on phones and small windows.
   double _photoHeight(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
-    return math.min(size.width * 0.95, math.max(320, size.height * 0.62));
+    final most = math.max(size.width * 0.8, size.height * 0.6);
+    return (size.width / _shape + 24).clamp(math.min(size.width * 0.8, most), most);
   }
 
   /// Computer layout: photos on one side, details and buttons on the other.
@@ -607,6 +566,7 @@ class _ItemScreenState extends State<ItemScreen> {
     BuildContext context,
     Widget buttons,
     Widget photos,
+    Widget? thumbnails,
     List<Widget> details,
     Widget actions,
     List<Widget> similar,
@@ -629,16 +589,31 @@ class _ItemScreenState extends State<ItemScreen> {
                   Expanded(
                     child: Column(
                       children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(28),
-                          child: SizedBox(
-                            height: (MediaQuery.sizeOf(context).height - 190).clamp(320.0, 640.0),
-                            child: photos,
-                          ),
+                        LayoutBuilder(
+                          builder: (context, box) {
+                            // Leaves room for the button below.
+                            final rest = thumbnails == null ? 190 : 270;
+                            final most = (MediaQuery.sizeOf(context).height - rest).clamp(320.0, 640.0);
+                            return AnimatedContainer(
+                              duration: const Duration(milliseconds: 300),
+                              curve: Curves.easeOutCubic,
+                              height: (box.maxWidth / _shape).clamp(320.0, most),
+                              clipBehavior: Clip.antiAlias,
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(28),
+                                boxShadow: softShadow(AppColors.primaryDark, 1.2),
+                              ),
+                              child: photos,
+                            );
+                          },
                         ),
+                        if (thumbnails != null) ...[const SizedBox(height: 14), thumbnails],
                         const SizedBox(height: 16),
                         // Under the photo, so it shows without scrolling.
                         actions,
+                        const SizedBox(height: 16),
+                        const _SafetyNote(),
                       ],
                     ),
                   ),
@@ -656,6 +631,120 @@ class _ItemScreenState extends State<ItemScreen> {
           ...similar,
         ],
       ),
+    ),
+  );
+}
+
+/// Round button that moves to the next or previous photo with the mouse.
+class _PhotoArrow extends StatelessWidget {
+  const _PhotoArrow({required this.forward, required this.onTap});
+
+  final bool forward;
+
+  /// Null at the first or last photo: the button fades out.
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = S.of(context);
+    return IgnorePointer(
+      ignoring: onTap == null,
+      child: AnimatedOpacity(
+        opacity: onTap == null ? 0 : 1,
+        duration: const Duration(milliseconds: 200),
+        child: Center(
+          child: Tooltip(
+            message: forward ? s.nextPhoto : s.previousPhoto,
+            child: RoundIconButton(
+              icon: forward ? Icons.chevron_right_rounded : Icons.chevron_left_rounded,
+              size: 48,
+              onTap: onTap ?? () {},
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The swap in one look: this item's photo, two arrows, what the owner wants.
+class _TradeCard extends StatelessWidget {
+  const _TradeCard({required this.item});
+
+  final Item item;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = S.of(context);
+    Widget label(String text) => Text(
+      text,
+      style: const TextStyle(fontSize: 12.5, color: AppColors.primary, fontWeight: FontWeight.w700),
+    );
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [AppColors.mint, Color.alphaBlend(AppColors.accent.withValues(alpha: 0.10), Colors.white)],
+        ),
+        borderRadius: BorderRadius.circular(22),
+      ),
+      child: Row(
+        children: [
+          Column(
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(16),
+                child: SizedBox.square(
+                  dimension: 72,
+                  child: ItemPhoto(source: item.cover, category: item.category, iconSize: 30),
+                ),
+              ),
+              const SizedBox(height: 4),
+              label(s.offers),
+            ],
+          ),
+          const SizedBox(width: 12),
+          Container(
+            width: 44,
+            height: 44,
+            decoration: const BoxDecoration(gradient: AppColors.actionGradient, shape: BoxShape.circle),
+            child: const _SwapIcon(),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                label(s.wantsInReturn),
+                Text(item.wants, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, height: 1.4)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SafetyNote extends StatelessWidget {
+  const _SafetyNote();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(14),
+    decoration: BoxDecoration(color: AppColors.accent.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(16)),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Icon(AppIcons.shield, color: AppColors.warmInk, size: 22),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            S.of(context).safetyTip,
+            style: const TextStyle(color: AppColors.warmInk, fontWeight: FontWeight.w600, height: 1.5),
+          ),
+        ),
+      ],
     ),
   );
 }
@@ -894,9 +983,10 @@ class _Detail extends StatelessWidget {
           ),
           Text(
             value,
-            maxLines: 1,
+            maxLines: 2,
+            textAlign: TextAlign.center,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800),
+            style: const TextStyle(fontSize: 13.5, height: 1.35, fontWeight: FontWeight.w800),
           ),
         ],
       ),
@@ -969,13 +1059,7 @@ class _OwnerCard extends StatelessWidget {
                   ],
                 ),
               ),
-              if (onTap != null)
-                Icon(
-                  Directionality.of(context) == TextDirection.rtl
-                      ? Icons.chevron_left_rounded
-                      : Icons.chevron_right_rounded,
-                  color: AppColors.muted,
-                ),
+              if (onTap != null) Icon(Icons.chevron_right_rounded, color: AppColors.muted),
             ],
           ),
         ),
@@ -1045,6 +1129,11 @@ class _PhotoViewerState extends State<_PhotoViewer> with SingleTickerProviderSta
     _anim.forward(from: 0);
   }
 
+  void _step(int by) {
+    final i = _index + by;
+    if (i >= 0 && i < widget.item.images.length) _goTo(i);
+  }
+
   void _goTo(int i) {
     _zoom.value = Matrix4.identity();
     _pages.animateToPage(i, duration: const Duration(milliseconds: 320), curve: Curves.easeOutCubic);
@@ -1053,94 +1142,122 @@ class _PhotoViewerState extends State<_PhotoViewer> with SingleTickerProviderSta
   @override
   Widget build(BuildContext context) {
     final images = widget.item.images;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
     final fade = (1 - (_drag.abs() / 400)).clamp(0.0, 1.0);
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: lightBars,
       child: Scaffold(
         backgroundColor: Colors.black.withValues(alpha: fade),
-        body: Stack(
-          children: [
-            GestureDetector(
-              onVerticalDragUpdate: _zoomed ? null : (d) => setState(() => _drag += d.delta.dy),
-              onVerticalDragEnd: _zoomed
-                  ? null
-                  : (d) {
-                      if (_drag.abs() > 120 || d.velocity.pixelsPerSecond.dy.abs() > 900) {
-                        Navigator.of(context).pop();
-                      } else {
-                        setState(() => _drag = 0);
-                      }
-                    },
-              child: Transform.translate(
-                offset: Offset(0, _drag),
-                child: PageView.builder(
-                  controller: _pages,
-                  itemCount: images.length,
-                  physics: _zoomed ? const NeverScrollableScrollPhysics() : null,
-                  onPageChanged: (i) => setState(() {
-                    _index = i;
-                    _zoom.value = Matrix4.identity();
-                  }),
-                  itemBuilder: (_, i) => GestureDetector(
-                    onDoubleTapDown: (d) => _tapAt = d.localPosition,
-                    onDoubleTap: _toggleZoom,
-                    child: InteractiveViewer(
-                      transformationController: i == _index ? _zoom : null,
-                      maxScale: 5,
-                      child: SizedBox.expand(
-                        child: ItemPhoto(source: images[i], category: widget.item.category, fit: BoxFit.contain),
+        body: CallbackShortcuts(
+          bindings: {
+            const SingleActivator(LogicalKeyboardKey.escape): () => Navigator.of(context).pop(),
+            const SingleActivator(LogicalKeyboardKey.arrowRight): () => _step(rtl ? -1 : 1),
+            const SingleActivator(LogicalKeyboardKey.arrowLeft): () => _step(rtl ? 1 : -1),
+          },
+          child: Focus(
+            autofocus: true,
+            child: Stack(
+              children: [
+                GestureDetector(
+                  onVerticalDragUpdate: _zoomed ? null : (d) => setState(() => _drag += d.delta.dy),
+                  onVerticalDragEnd: _zoomed
+                      ? null
+                      : (d) {
+                          if (_drag.abs() > 120 || d.velocity.pixelsPerSecond.dy.abs() > 900) {
+                            Navigator.of(context).pop();
+                          } else {
+                            setState(() => _drag = 0);
+                          }
+                        },
+                  child: Transform.translate(
+                    offset: Offset(0, _drag),
+                    child: PageView.builder(
+                      controller: _pages,
+                      itemCount: images.length,
+                      physics: _zoomed ? const NeverScrollableScrollPhysics() : null,
+                      onPageChanged: (i) => setState(() {
+                        _index = i;
+                        _zoom.value = Matrix4.identity();
+                      }),
+                      itemBuilder: (_, i) => GestureDetector(
+                        onDoubleTapDown: (d) => _tapAt = d.localPosition,
+                        onDoubleTap: _toggleZoom,
+                        child: InteractiveViewer(
+                          transformationController: i == _index ? _zoom : null,
+                          maxScale: 5,
+                          child: SizedBox.expand(
+                            child: ItemPhoto(source: images[i], category: widget.item.category, original: true),
+                          ),
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-            ),
-            // Top bar and thumbnails fade away while pulling down.
-            Opacity(
-              opacity: fade,
-              child: SafeArea(
-                child: Column(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: Row(
-                        children: [
-                          RoundIconButton(icon: Icons.close_rounded, onTap: () => Navigator.of(context).pop()),
-                          const Spacer(),
-                          if (images.length > 1)
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.18),
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: Text(
-                                '${_index + 1} / ${images.length}',
-                                textDirection: TextDirection.ltr,
-                                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
-                              ),
-                            ),
-                        ],
-                      ),
+                if (images.length > 1 && isWide(context)) ...[
+                  PositionedDirectional(
+                    start: 24,
+                    top: 0,
+                    bottom: 0,
+                    child: _PhotoArrow(forward: false, onTap: _index > 0 ? () => _goTo(_index - 1) : null),
+                  ),
+                  PositionedDirectional(
+                    end: 24,
+                    top: 0,
+                    bottom: 0,
+                    child: _PhotoArrow(
+                      forward: true,
+                      onTap: _index < images.length - 1 ? () => _goTo(_index + 1) : null,
                     ),
-                    const Spacer(),
-                    if (images.length > 1)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 14),
-                        child: _Thumbnails(
-                          images: images,
-                          category: widget.item.category,
-                          selected: _index,
-                          onTap: _goTo,
-                          dark: true,
-                          center: true,
+                  ),
+                ],
+                // Top bar and thumbnails fade away while pulling down.
+                Opacity(
+                  opacity: fade,
+                  child: SafeArea(
+                    child: Column(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.all(12),
+                          child: Row(
+                            children: [
+                              RoundIconButton(icon: Icons.close_rounded, onTap: () => Navigator.of(context).pop()),
+                              const Spacer(),
+                              if (images.length > 1)
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withValues(alpha: 0.18),
+                                    borderRadius: BorderRadius.circular(20),
+                                  ),
+                                  child: Text(
+                                    '${_index + 1} / ${images.length}',
+                                    textDirection: TextDirection.ltr,
+                                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
+                                  ),
+                                ),
+                            ],
+                          ),
                         ),
-                      ),
-                  ],
+                        const Spacer(),
+                        if (images.length > 1)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 14),
+                            child: _Thumbnails(
+                              images: images,
+                              category: widget.item.category,
+                              selected: _index,
+                              onTap: _goTo,
+                              dark: true,
+                              center: true,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
                 ),
-              ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );

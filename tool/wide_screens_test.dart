@@ -7,6 +7,7 @@ import 'dart:ui' as ui;
 
 import 'package:badel/data/demo_repository.dart';
 import 'package:badel/data/geo.dart';
+import 'package:badel/data/repository.dart';
 import 'package:badel/main.dart';
 import 'package:badel/models/models.dart';
 import 'package:badel/screens/chat_screen.dart';
@@ -97,6 +98,17 @@ Future<(AppSettings, _ShowcaseRepo)> _setup(WidgetTester tester, {bool seed = tr
     Profile(id: 'u3', name: 'لينا محمود', city: '248944'),
     Profile(id: 'u4', name: 'يوسف علي', city: '443122'),
   ];
+  final pictures = (await tester.runAsync(
+    () async => {
+      1: [
+        await _picture(800, 800, const Color(0xFFF1F1F4), bars: 320),
+        await _picture(900, 1200, const Color(0xFFFFE3D8)),
+        await _picture(1200, 700, const Color(0xFFD9F2EA)),
+      ],
+      2: [await _picture(900, 1200, const Color(0xFFFFE3D8))],
+      3: [await _picture(1600, 700, const Color(0xFFD9F2EA))],
+    },
+  ))!;
   Item item(int i, String owner, String title, String cat, String cond, String city, String wants, String desc) => Item(
     id: 's$i',
     ownerId: owner,
@@ -106,7 +118,7 @@ Future<(AppSettings, _ShowcaseRepo)> _setup(WidgetTester tester, {bool seed = tr
     condition: cond,
     city: city,
     wants: wants,
-    images: const [],
+    images: pictures[i] ?? const [],
     createdAt: now.subtract(Duration(minutes: 7 + i * 41)),
     country: 'JO',
   );
@@ -143,6 +155,20 @@ Future<(AppSettings, _ShowcaseRepo)> _setup(WidgetTester tester, {bool seed = tr
     ],
   );
   return (settings, repo);
+}
+
+/// A made-up product photo of the given shape, with black bars if asked.
+Future<String> _picture(double w, double h, Color back, {double bars = 0}) async {
+  final r = ui.PictureRecorder();
+  final canvas = Canvas(r);
+  final all = Size(w, h + bars * 2);
+  canvas.drawRect(Offset.zero & all, Paint()..color = Colors.black);
+  canvas.drawRect(Rect.fromLTWH(0, bars, w, h), Paint()..color = back);
+  final thing = Rect.fromCenter(center: Offset(w / 2, bars + h / 2), width: w * 0.8, height: h * 0.7);
+  canvas.drawRRect(RRect.fromRectAndRadius(thing, const Radius.circular(60)), Paint()..color = const Color(0xFF6D5BD0));
+  canvas.drawCircle(thing.center, thing.shortestSide / 4, Paint()..color = Colors.white);
+  final image = await r.endRecording().toImage(all.width.round(), all.height.round());
+  return MemoryPhotos.put((await image.toByteData(format: ui.ImageByteFormat.png))!.buffer.asUint8List());
 }
 
 Widget _app(AppSettings settings, DemoRepository repo, Widget home) => RepaintBoundary(
@@ -221,6 +247,11 @@ void main() {
         }
       }
       await shot('item', ItemScreen(item: items[0]));
+      await shot('item2', ItemScreen(item: items[1]));
+      await shot('item3', ItemScreen(item: items[2]));
+      await tester.tapAt(Offset(size.width * 0.3, 200));
+      await _settle(tester);
+      await _save(tester, 'build/wide/$name-viewer.png');
       await shot('user', const UserScreen(userId: 'u1'));
       await shot('post', const PostItemScreen());
       await shot('chat', ChatScreen(conversation: conversation));

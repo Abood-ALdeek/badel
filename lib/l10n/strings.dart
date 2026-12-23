@@ -223,6 +223,9 @@ class S {
   String get reset => _t('Reset', 'إعادة ضبط');
 
   // Item
+  String get offers => _t('Offers', 'بيعرض');
+  String get nextPhoto => _t('Next photo', 'الصورة التالية');
+  String get previousPhoto => _t('Previous photo', 'الصورة السابقة');
   String get wantsInReturn => _t('Wants in return', 'بدّه مقابله');
   String get description => _t('Description', 'الوصف');
   String get details => _t('Details', 'التفاصيل');

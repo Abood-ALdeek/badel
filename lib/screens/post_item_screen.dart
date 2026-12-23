@@ -415,7 +415,7 @@ class _PostItemScreenState extends State<PostItemScreen> {
           const SizedBox(height: 12),
           IgnorePointer(
             child: AspectRatio(
-              aspectRatio: 0.66,
+              aspectRatio: 308 / ItemGridDelegate.cardHeight(308),
               child: ItemCard(
                 item: Item(
                   id: 'preview',
@@ -540,9 +540,7 @@ class _PhotoTile extends StatelessWidget {
       children: [
         ClipRRect(
           borderRadius: BorderRadius.circular(18),
-          child: photo.bytes != null
-              ? Image.memory(photo.bytes!, fit: BoxFit.cover)
-              : ItemPhoto(source: photo.url!, category: category),
+          child: ItemPhoto(source: photo.source, category: category),
         ),
         if (cover != null)
           PositionedDirectional(

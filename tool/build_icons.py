@@ -26,7 +26,7 @@ ICONS = {
     'tvAudio': ('television', 'F'), 'appliances': ('washingMachine', 'F'), 'kitchen': ('cookingPot', 'F'),
     'furniture': ('armchair', 'F'), 'decor': ('lamp', 'F'), 'garden': ('plant', 'F'), 'tools': ('wrench', 'F'),
     'cars': ('car', 'F'), 'carParts': ('engine', 'F'), 'bikes': ('bicycle', 'F'), 'clothes': ('tShirt', 'F'),
-    'women': ('dress', 'F'), 'shoesBags': ('handbag', 'F'), 'watches': ('watch', 'F'), 'beauty': ('sparkle', 'F'),
+    'women': ('dress', 'F'), 'shoesBags': ('handbag', 'F'), 'watches': ('watch', 'F'), 'beauty': ('sparkle', 'F'), 'personalCare': ('hairDryer', 'F'),
     'kids': ('puzzlePiece', 'F'), 'baby': ('baby', 'F'), 'books': ('books', 'F'), 'school': ('pencilSimpleLine', 'F'),
     'music': ('guitar', 'F'), 'sports': ('soccerBall', 'F'), 'fitness': ('barbell', 'F'), 'pets': ('pawPrint', 'F'),
     'art': ('palette', 'F'), 'collectibles': ('crown', 'F'), 'tickets': ('ticket', 'F'), 'other': ('dotsThreeCircle', 'F'),

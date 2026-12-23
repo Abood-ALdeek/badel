@@ -1,4 +1,3 @@
-import 'dart:ui' as ui;
 import 'dart:io';
 import 'dart:math' as math;
 
@@ -18,76 +17,67 @@ import '../config.dart';
 import 'app_icons.dart';
 import 'layout.dart';
 import 'fillers.dart';
+import 'smart_photo.dart';
 
 /// Shows a photo from a URL, from memory (demo mode), or the category art
-/// when there is no photo.
+/// when there is no photo. Black bars saved in the photo are left out.
 class ItemPhoto extends StatelessWidget {
   const ItemPhoto({
     super.key,
     required this.source,
     required this.category,
-    this.fit = BoxFit.cover,
     this.iconSize = 46,
-    this.full = false,
-    this.fullPadding = EdgeInsets.zero,
+    this.maxCrop = 1,
+    this.padding = EdgeInsets.zero,
+    this.original = false,
+    this.onShape,
   });
 
   final String source;
   final String category;
-  final BoxFit fit;
   final double iconSize;
 
-  /// Show the whole photo (nothing cut off), on a blurred, zoomed copy of
-  /// itself so the frame never looks empty.
-  final bool full;
+  /// How much of the photo may be cut off to fill the frame (0..1).
+  final double maxCrop;
 
-  /// Room kept around the whole photo when [full] (e.g. under overlapping bars).
-  final EdgeInsets fullPadding;
+  /// Room kept around a photo that does not fill the frame.
+  final EdgeInsets padding;
+
+  /// The whole photo exactly as it was uploaded.
+  final bool original;
+
+  /// Told the photo's width / height once it is known.
+  final ValueChanged<double>? onShape;
 
   @override
   Widget build(BuildContext context) {
     final art = CategoryArt(category: categoryById(category), iconSize: iconSize);
-    if (source.isEmpty) return art;
-    if (full) {
-      return Stack(
-        fit: StackFit.expand,
-        children: [
-          ClipRect(
-            child: ImageFiltered(
-              imageFilter: ui.ImageFilter.blur(sigmaX: 22, sigmaY: 22),
-              child: Transform.scale(
-                scale: 1.25,
-                child: ItemPhoto(source: source, category: category, iconSize: iconSize),
-              ),
-            ),
-          ),
-          ColoredBox(color: Colors.black.withValues(alpha: 0.18)),
-          Padding(
-            padding: fullPadding,
-            child: ItemPhoto(source: source, category: category, iconSize: iconSize, fit: BoxFit.contain),
-          ),
-        ],
-      );
+    final image = _provider();
+    if (image == null) return art;
+    if (original) {
+      return Image(image: image, fit: BoxFit.contain, gaplessPlayback: true, errorBuilder: (_, _, _) => art);
     }
+    return ColoredBox(
+      color: categoryById(category).color.withValues(alpha: 0.08),
+      child: SmartPhoto(
+        id: source,
+        image: image,
+        placeholder: art,
+        maxCrop: maxCrop,
+        padding: padding,
+        onShape: onShape,
+      ),
+    );
+  }
+
+  ImageProvider? _provider() {
+    if (source.isEmpty) return null;
     if (source.startsWith('mem:')) {
       final bytes = MemoryPhotos.get(source);
-      return bytes == null ? art : Image.memory(bytes, fit: fit, gaplessPlayback: true);
+      return bytes == null ? null : MemoryImage(bytes);
     }
-    if (source.startsWith('file:')) {
-      return Image.file(File(source.substring(5)), fit: fit, gaplessPlayback: true, errorBuilder: (_, _, _) => art);
-    }
-    return Image.network(
-      AppConfig.photoUrl(source),
-      fit: fit,
-      gaplessPlayback: true,
-      frameBuilder: (context, child, frame, sync) => sync
-          ? child
-          : AnimatedOpacity(opacity: frame == null ? 0 : 1, duration: const Duration(milliseconds: 300), child: child),
-      loadingBuilder: (context, child, progress) => progress == null
-          ? child
-          : ColoredBox(color: categoryById(category).color.withValues(alpha: 0.08), child: child),
-      errorBuilder: (_, _, _) => art,
-    );
+    if (source.startsWith('file:')) return FileImage(File(source.substring(5)));
+    return NetworkImage(AppConfig.photoUrl(source));
   }
 }
 
@@ -391,7 +381,7 @@ class ItemCard extends StatelessWidget {
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
-                        ItemPhoto(source: item.cover, category: item.category, full: true),
+                        ItemPhoto(source: item.cover, category: item.category, maxCrop: 0.36),
                         // Soft shade so the chips stay readable on any photo.
                         DecoratedBox(
                           decoration: BoxDecoration(
@@ -400,10 +390,10 @@ class ItemCard extends StatelessWidget {
                               end: Alignment.bottomCenter,
                               stops: const [0, 0.3, 0.6, 1],
                               colors: [
-                                Colors.black.withValues(alpha: 0.18),
+                                Colors.black.withValues(alpha: 0.08),
                                 Colors.transparent,
                                 Colors.transparent,
-                                Colors.black.withValues(alpha: 0.5),
+                                Colors.black.withValues(alpha: 0.14),
                               ],
                             ),
                           ),

@@ -676,11 +676,6 @@ class _SettingTile extends StatelessWidget {
       title,
       style: TextStyle(fontWeight: FontWeight.w700, color: danger ? AppColors.danger : AppColors.ink),
     ),
-    trailing:
-        trailing ??
-        Icon(
-          Directionality.of(context) == TextDirection.rtl ? Icons.chevron_left_rounded : Icons.chevron_right_rounded,
-          color: AppColors.muted,
-        ),
+    trailing: trailing ?? Icon(Icons.chevron_right_rounded, color: AppColors.muted),
   );
 }

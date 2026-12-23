@@ -278,12 +278,7 @@ class _ItemStrip extends StatelessWidget {
                   ),
                 )
               else
-                Icon(
-                  Directionality.of(context) == TextDirection.rtl
-                      ? Icons.chevron_left_rounded
-                      : Icons.chevron_right_rounded,
-                  color: AppColors.muted,
-                ),
+                Icon(Icons.chevron_right_rounded, color: AppColors.muted),
             ],
           ),
         ),

@@ -23,6 +23,10 @@ class Category {
 /// 'camping') simply shows as Other.
 const categories = <Category>[
   Category('phones', 'Phones & accessories', 'هواتف وإكسسوارات', AppIcons.phones, Color(0xFF5B5BF6)),
+  Category('women', 'Women', 'نسائي', AppIcons.women, Color(0xFFDB2777)),
+  // 'clothes' has always been the men's category.
+  Category('clothes', 'Men', 'رجالي', AppIcons.clothes, Color(0xFF6366F1)),
+  Category('personal_care', 'Personal care', 'عناية شخصية', AppIcons.personalCare, Color(0xFF0D9488)),
   Category('electronics', 'Electronics', 'إلكترونيات', AppIcons.electronics, Color(0xFF3B82F6)),
   Category('computers', 'Computers & laptops', 'كمبيوتر ولابتوب', AppIcons.computers, Color(0xFF2563EB)),
   Category('games', 'Video games', 'ألعاب فيديو', AppIcons.games, Color(0xFF8B5CF6)),
@@ -38,11 +42,9 @@ const categories = <Category>[
   Category('cars', 'Cars', 'سيارات', AppIcons.cars, Color(0xFFE11D48)),
   Category('car_parts', 'Car parts & extras', 'قطع ولوازم سيارات', AppIcons.carParts, Color(0xFFBE123C)),
   Category('bikes', 'Bikes & scooters', 'دراجات وسكوترات', AppIcons.bikes, Color(0xFFF43F5E)),
-  Category('clothes', "Men's clothing", 'ملابس رجالية', AppIcons.clothes, Color(0xFF6366F1)),
-  Category('women', "Women's fashion", 'أزياء نسائية', AppIcons.women, Color(0xFFDB2777)),
   Category('shoes_bags', 'Shoes & bags', 'أحذية وشنط', AppIcons.shoesBags, Color(0xFFC026D3)),
   Category('watches', 'Watches & jewelry', 'ساعات ومجوهرات', AppIcons.watches, Color(0xFF9333EA)),
-  Category('beauty', 'Perfume & care', 'عطور وعناية', AppIcons.beauty, Color(0xFFEC4899)),
+  Category('beauty', 'Perfume & makeup', 'عطور ومكياج', AppIcons.beauty, Color(0xFFEC4899)),
   Category('kids', 'Toys & kids', 'ألعاب أطفال', AppIcons.kids, Color(0xFFFB7185)),
   Category('baby', 'Baby gear', 'مستلزمات مواليد', AppIcons.baby, Color(0xFFF472B6)),
   Category('books', 'Books & novels', 'كتب وروايات', AppIcons.books, Color(0xFF0891B2)),

@@ -27,6 +27,7 @@ class AppIcons {
   static const shoesBags = IconData(0xe29c, fontFamily: 'PhosphorFill', fontPackage: 'phosphor_flutter');
   static const watches = IconData(0xe4e6, fontFamily: 'PhosphorFill', fontPackage: 'phosphor_flutter');
   static const beauty = IconData(0xe6a2, fontFamily: 'PhosphorFill', fontPackage: 'phosphor_flutter');
+  static const personalCare = IconData(0xea66, fontFamily: 'PhosphorFill', fontPackage: 'phosphor_flutter');
   static const kids = IconData(0xe596, fontFamily: 'PhosphorFill', fontPackage: 'phosphor_flutter');
   static const baby = IconData(0xe774, fontFamily: 'PhosphorFill', fontPackage: 'phosphor_flutter');
   static const books = IconData(0xe758, fontFamily: 'PhosphorFill', fontPackage: 'phosphor_flutter');

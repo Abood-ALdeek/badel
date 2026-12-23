@@ -35,13 +35,19 @@ class ItemGridDelegate extends SliverGridDelegate {
   static const _gap = 14.0;
   static const _card = 220.0;
 
+  /// Height of a card [width] wide: a square photo with the text under it.
+  static double cardHeight(double width) => width + 106;
+
   @override
-  SliverGridLayout getLayout(SliverConstraints constraints) => SliverGridDelegateWithFixedCrossAxisCount(
-    crossAxisCount: math.max(2, (constraints.crossAxisExtent + _gap) ~/ (_card + _gap)),
-    mainAxisSpacing: _gap,
-    crossAxisSpacing: _gap,
-    childAspectRatio: 0.60,
-  ).getLayout(constraints);
+  SliverGridLayout getLayout(SliverConstraints constraints) {
+    final count = math.max(2, (constraints.crossAxisExtent + _gap) ~/ (_card + _gap));
+    return SliverGridDelegateWithFixedCrossAxisCount(
+      crossAxisCount: count,
+      mainAxisSpacing: _gap,
+      crossAxisSpacing: _gap,
+      mainAxisExtent: cardHeight((constraints.crossAxisExtent - _gap * (count - 1)) / count),
+    ).getLayout(constraints);
+  }
 
   @override
   bool shouldRelayout(ItemGridDelegate oldDelegate) => false;
