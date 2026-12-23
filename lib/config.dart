@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -62,6 +63,9 @@ class AppConfig {
   }
 
   static Future<String?> _fetchServerUrl() async {
+    // The web app is replaced on the server at any time, so its built-in
+    // address is always current (and dart:io doesn't work in browsers).
+    if (kIsWeb) return null;
     final client = HttpClient()..connectionTimeout = const Duration(seconds: 4);
     try {
       final req = await client.getUrl(Uri.parse('$remoteConfigUrl?t=${DateTime.now().millisecondsSinceEpoch}'));

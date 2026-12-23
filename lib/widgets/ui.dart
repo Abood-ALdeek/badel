@@ -806,7 +806,7 @@ class GradientButton extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Center(
-                widthFactor: 1,
+                widthFactor: expand ? null : 1,
                 child: loading
                     ? const SizedBox.square(
                         dimension: 24,

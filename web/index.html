@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>بدّل | Badel</title>
+  <meta name="description" content="بدّل الأغراض اللي ما بتستعملها مع ناس ببلدك، بدون فلوس. Swap things you don't use with people in your country.">
+  <meta name="theme-color" content="#4B2FE0">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="بدّل">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="manifest" href="manifest.json">
+  <style>
+    html,body{margin:0;height:100%;background:#4B2FE0}
+    #loading{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:26px;background:#4B2FE0}
+    #loading img{width:96px;height:96px;border-radius:26px;box-shadow:0 14px 40px rgba(0,0,0,.3)}
+    #loading i{width:30px;height:30px;border-radius:50%;border:3px solid rgba(255,255,255,.3);border-top-color:#fff;animation:spin .9s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+  </style>
+</head>
+<body>
+  <div id="loading"><img src="icons/Icon-192.png" alt="Badel"><i></i></div>
+  <script>addEventListener('flutter-first-frame',()=>document.getElementById('loading')?.remove());</script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

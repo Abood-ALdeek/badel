@@ -101,6 +101,8 @@ class SupabaseRepository extends Repository {
       return await run();
     } on AppException {
       rethrow;
+    } on AuthRetryableFetchException catch (e) {
+      throw AppException('network', e);
     } on AuthException catch (e) {
       final m = e.message.toLowerCase();
       if (m.contains('token') && (m.contains('expired') || m.contains('invalid'))) {
@@ -121,7 +123,12 @@ class SupabaseRepository extends Repository {
     } catch (e) {
       final s = e.toString().toLowerCase();
       if (s.contains('blocked')) throw AppException('blocked', e);
-      if (s.contains('socket') || s.contains('failed host lookup') || s.contains('network')) {
+      if (s.contains('socket') ||
+          s.contains('failed host lookup') ||
+          s.contains('network') ||
+          s.contains('failed to fetch') || // Browsers' names for the same thing.
+          s.contains('load failed') ||
+          s.contains('xmlhttprequest')) {
         throw AppException('network', e);
       }
       throw AppException('unknown', e);

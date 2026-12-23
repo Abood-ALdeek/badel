@@ -1,4 +1,4 @@
-import 'dart:ui' show PlatformDispatcher;
+import 'dart:ui' show PlatformDispatcher, PointerDeviceKind;
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,6 +14,7 @@ import 'data/supabase_repository.dart';
 import 'screens/splash_screen.dart';
 import 'settings.dart';
 import 'theme.dart';
+import 'widgets/wide_frame.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -118,12 +119,13 @@ class BadelApp extends StatelessWidget {
           supportedLocales: const [Locale('ar'), Locale('en')],
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           theme: buildTheme(),
+          scrollBehavior: const _AppScrollBehavior(),
           // Keep huge system font sizes from breaking buttons and cards.
           builder: (context, child) {
             final mq = MediaQuery.of(context);
             return MediaQuery(
               data: mq.copyWith(textScaler: mq.textScaler.clamp(maxScaleFactor: 1.15)),
-              child: child!,
+              child: WideFrame(child: child!),
             );
           },
           home: const SplashScreen(),
@@ -131,4 +133,12 @@ class BadelApp extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Lets a mouse drag lists and photo pages, like a finger does.
+class _AppScrollBehavior extends MaterialScrollBehavior {
+  const _AppScrollBehavior();
+
+  @override
+  Set<PointerDeviceKind> get dragDevices => {...super.dragDevices, PointerDeviceKind.mouse};
 }
