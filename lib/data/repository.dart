@@ -93,7 +93,12 @@ abstract class Repository extends ChangeNotifier {
   Future<void> resendSignupCode(String email);
 
   /// Sets a new password using the code from the reset email, then signs in.
-  Future<void> resetPasswordWithCode({required String email, required String code, required String password});
+
+  /// Password reset, step 1: uses up the emailed code (each works only once).
+  Future<void> verifyResetCode({required String email, required String code});
+
+  /// Step 2: saves the new password. Can be tried again without a new code.
+  Future<void> setNewPassword(String password);
   Future<void> resetPassword(String email);
   Future<void> signOut();
   Future<void> updateProfile({

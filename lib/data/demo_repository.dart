@@ -40,6 +40,7 @@ class DemoRepository extends Repository {
     _items.addAll(items);
     itemsChanged();
   }
+
   final _favorites = <String>{};
   final _conversations = <Conversation>[];
   final _messages = <String, List<Message>>{};
@@ -229,8 +230,10 @@ class DemoRepository extends Repository {
   Future<void> resendSignupCode(String email) => _wait(400);
 
   @override
-  Future<void> resetPasswordWithCode({required String email, required String code, required String password}) =>
-      _wait(400);
+  Future<void> verifyResetCode({required String email, required String code}) => _wait(400);
+
+  @override
+  Future<void> setNewPassword(String password) => _wait(400);
 
   @override
   Future<void> resetPassword(String email) => _wait(600);

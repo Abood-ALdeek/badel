@@ -113,6 +113,7 @@ class SupabaseRepository extends Repository {
         throw AppException('invalid_login', e);
       }
       if (m.contains('already registered') || m.contains('already exists')) throw AppException('email_taken', e);
+      if (m.contains('different from the old')) throw AppException('same_password', e);
       if (m.contains('password')) throw AppException('weak_password', e);
       if (m.contains('not confirmed')) throw AppException('confirm_email', e);
       throw AppException('unknown', e);
@@ -165,12 +166,21 @@ class SupabaseRepository extends Repository {
   });
 
   @override
-  Future<void> resetPasswordWithCode({required String email, required String code, required String password}) =>
-      _guard(() async {
-        await _db.auth.verifyOTP(type: OtpType.recovery, email: email.trim(), token: code.trim());
-        await _db.auth.updateUser(UserAttributes(password: password));
-        await _loadSession();
-      });
+  Future<void> verifyResetCode({required String email, required String code}) => _guard(() async {
+    await _db.auth.verifyOTP(type: OtpType.recovery, email: email.trim(), token: code.trim());
+  });
+
+  @override
+  Future<void> setNewPassword(String password) async {
+    try {
+      await _guard(() => _db.auth.updateUser(UserAttributes(password: password)));
+    } on AppException catch (e) {
+      // No code is sent here: this means the sign-in from step 1 ran out.
+      if (e.code == 'bad_code') throw AppException('reset_expired', e);
+      rethrow;
+    }
+    await _loadSession();
+  }
 
   @override
   Future<void> resendSignupCode(String email) =>

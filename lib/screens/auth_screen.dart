@@ -98,6 +98,12 @@ class _AuthScreenState extends State<AuthScreen> {
       setState(() => _error = s.enterEmailFirst);
       return;
     }
+    // A second email would make the first code stop working.
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
     try {
       await context.repo.resetPassword(_email.text);
       if (!mounted) return;
@@ -109,6 +115,8 @@ class _AuthScreenState extends State<AuthScreen> {
       }
     } on AppException catch (e) {
       if (mounted) setState(() => _error = s.error(e.code));
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
   }
 
@@ -269,7 +277,7 @@ class _AuthScreenState extends State<AuthScreen> {
                 Align(
                   alignment: AlignmentDirectional.centerEnd,
                   child: TextButton(
-                    onPressed: _forgot,
+                    onPressed: _busy ? null : _forgot,
                     child: Text(s.forgotPassword, style: const TextStyle(fontWeight: FontWeight.w700)),
                   ),
                 ),

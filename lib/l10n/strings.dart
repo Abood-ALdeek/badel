@@ -79,12 +79,17 @@ class S {
     'invalid_login' => _t('Wrong email or password.', 'الإيميل أو كلمة المرور غلط.'),
     'email_taken' => _t('This email already has an account.', 'هاد الإيميل إله حساب من قبل.'),
     'weak_password' => _t('Choose a stronger password (6+ characters).', 'اختار كلمة مرور أقوى (6 أحرف أو أكثر).'),
+    'same_password' => _t(
+      'This is already your password. Choose a different one.',
+      'هاي كلمة مرورك الحالية. اختار وحدة ثانية.',
+    ),
+    'reset_expired' => _t('This took too long. Go back and ask for a new code.', 'طوّلت شوي. ارجع واطلب كود جديد.'),
     'network' => _t('No internet connection. Try again.', 'ما في اتصال بالإنترنت. جرّب كمان مرة.'),
     'confirm_email' => _t('Confirm your email first (check your inbox).', 'أكّد إيميلك أولاً (شوف بريدك).'),
     'not_signed_in' => _t('Please log in first.', 'سجّل دخولك أولاً.'),
     'bad_code' => _t(
-      'That code is wrong or has expired. Try again or send a new one.',
-      'الكود غلط أو انتهى. جرّب كمان مرة أو اطلب كود جديد.',
+      'That code is wrong or has expired. Use the code from the newest email.',
+      'الكود غلط أو انتهى. استعمل الكود من آخر إيميل وصلك.',
     ),
     'blocked' => _t('You can’t message this person.', 'ما بتقدر تراسل هالشخص.'),
     'rate_limit' => _t(
@@ -100,7 +105,10 @@ class S {
   );
   String get verifyBody => _t('We sent a 6-digit code to', 'بعتنالك كود من 6 أرقام على');
   String get resetTitle => _t('Reset your password', 'تغيير كلمة المرور');
-  String get newPassword => _t('New password (6+ characters)', 'كلمة المرور الجديدة (6 أحرف أو أكثر)');
+  String get newPasswordTitle => _t('Choose a new password', 'اختار كلمة مرور جديدة');
+  String get newPasswordBody =>
+      _t('Your code is correct. Use 6 characters or more.', 'الكود صحيح. اكتب 6 أحرف أو أكثر.');
+  String get newPassword => _t('New password', 'كلمة المرور الجديدة');
   String get saveNewPassword => _t('Save new password', 'احفظ كلمة المرور الجديدة');
   String get passwordChanged => _t('Password changed. You’re logged in.', 'تغيّرت كلمة المرور وسجّلت دخولك.');
   String get verifyButton => _t('Confirm', 'تأكيد');
@@ -134,8 +142,10 @@ class S {
   }
 
   String get helloGuest => _t('Hi there 👋', 'أهلاً وسهلاً 👋');
-  String get homeSub =>
-      _t('One thing for another, with people in your country, without money.', 'غرض مقابل غرض، مع ناس من بلدك، وبدون فلوس.');
+  String get homeSub => _t(
+    'One thing for another, with people in your country, without money.',
+    'غرض مقابل غرض، مع ناس من بلدك، وبدون فلوس.',
+  );
   String get ideasTitle => _t('Swap ideas', 'أفكار للتبديل');
   String get ideasBody => _t('Not sure what to post? Start with one of these.', 'مش عارف شو تنشر؟ ابدأ بوحدة من هدول.');
   String get ideaPhone => _t('Your old phone for a laptop', 'تلفونك القديم مقابل لابتوب');

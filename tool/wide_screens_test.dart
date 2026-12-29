@@ -18,6 +18,8 @@ import 'package:badel/screens/item_screen.dart';
 import 'package:badel/screens/onboarding_screen.dart';
 import 'package:badel/screens/post_item_screen.dart';
 import 'package:badel/screens/user_screen.dart';
+import 'package:badel/screens/new_password_screen.dart';
+import 'package:badel/screens/verify_code_screen.dart';
 import 'package:badel/settings.dart';
 import 'package:badel/theme.dart';
 import 'package:badel/widgets/app_icons.dart';
@@ -256,6 +258,8 @@ void main() {
       await shot('post', const PostItemScreen());
       await shot('chat', ChatScreen(conversation: conversation));
       await shot('auth', const AuthScreen());
+      await shot('code', const VerifyCodeScreen(email: 'name@example.com', reset: true));
+      await shot('newpass', const NewPasswordScreen());
       await shot('edit', const EditProfileScreen());
       await tester.runAsync(
         () => repo.saveItem(

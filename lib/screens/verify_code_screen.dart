@@ -10,13 +10,14 @@ import '../theme.dart';
 import '../widgets/motion.dart';
 import '../widgets/ui.dart';
 import '../widgets/layout.dart';
+import 'new_password_screen.dart';
 
 /// "Type the 6-digit code we emailed you". Pops with true once the account is
 /// confirmed and signed in.
 class VerifyCodeScreen extends StatefulWidget {
   const VerifyCodeScreen({super.key, required this.email, this.sendNow = false, this.reset = false});
 
-  /// Password reset: also asks for the new password.
+  /// Password reset: the new password is asked for on the next page.
   final bool reset;
 
   final String email;
@@ -34,8 +35,10 @@ class VerifyCodeScreen extends StatefulWidget {
 class _VerifyCodeScreenState extends State<VerifyCodeScreen> with WidgetsBindingObserver {
   final _code = TextEditingController();
   final _focus = FocusNode();
-  final _password = TextEditingController();
-  bool _hide = true;
+
+  /// Codes already sent, so an old one left in the clipboard isn't filled in
+  /// again by itself.
+  static final _tried = <String>{};
   bool _busy = false;
   String? _error;
   int _wait = 0;
@@ -65,6 +68,7 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> with WidgetsBinding
       if (!quiet) showSnack(context, S.of(context).noCodeCopied, icon: Icons.content_paste_off_rounded);
       return;
     }
+    if (quiet && _tried.contains(match.group(0))) return;
     _code.text = match.group(0)!;
     setState(() => _error = null);
     _verify();
@@ -79,7 +83,6 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> with WidgetsBinding
     WidgetsBinding.instance.removeObserver(this);
     _timer?.cancel();
     _code.dispose();
-    _password.dispose();
     _focus.dispose();
     super.dispose();
   }
@@ -97,10 +100,6 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> with WidgetsBinding
   Future<void> _verify() async {
     final code = _code.text.trim();
     if (code.length != VerifyCodeScreen.length || _busy) return;
-    if (widget.reset && _password.text.length < 6) {
-      setState(() => _error = S.of(context).shortPassword);
-      return;
-    }
     final s = S.of(context);
     setState(() {
       _busy = true;
@@ -108,7 +107,16 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> with WidgetsBinding
     });
     try {
       if (widget.reset) {
-        await context.repo.resetPasswordWithCode(email: widget.email, code: code, password: _password.text);
+        final repo = context.repo;
+        await repo.verifyResetCode(email: widget.email, code: code);
+        _tried.add(code);
+        if (!mounted) return;
+        final saved = await Navigator.of(context)
+            .push<bool>(MaterialPageRoute(builder: (_) => const NewPasswordScreen()));
+        // Left without saving: the code had signed them in, so undo that.
+        if (saved != true) await repo.signOut();
+        if (mounted) Navigator.of(context).pop(saved == true);
+        return;
       } else {
         await context.repo.verifySignupCode(email: widget.email, code: code);
       }
@@ -118,6 +126,7 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> with WidgetsBinding
     } on AppException catch (e) {
       if (!mounted) return;
       HapticFeedback.heavyImpact();
+      if (e.code == 'bad_code') _tried.add(code);
       setState(() {
         _error = s.error(e.code);
         _code.clear();
@@ -213,7 +222,7 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> with WidgetsBinding
                         error: _error != null,
                         onChanged: (v) {
                           if (_error != null) setState(() => _error = null);
-                          if (v.length == VerifyCodeScreen.length && !widget.reset) _verify();
+                          if (v.length == VerifyCodeScreen.length) _verify();
                         },
                       ),
                       AnimatedSwitcher(
@@ -249,29 +258,11 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> with WidgetsBinding
                         icon: const Icon(Icons.content_paste_rounded, size: 19),
                         label: Text(S.of(context).pasteCode, style: const TextStyle(fontWeight: FontWeight.w800)),
                       ),
-                      if (widget.reset) ...[
-                        const SizedBox(height: 18),
-                        TextField(
-                          controller: _password,
-                          obscureText: _hide,
-                          textDirection: TextDirection.ltr,
-                          autofillHints: const [AutofillHints.newPassword],
-                          decoration: InputDecoration(
-                            hintText: s.newPassword,
-                            prefixIcon: const Icon(Icons.lock_outline_rounded),
-                            suffixIcon: IconButton(
-                              onPressed: () => setState(() => _hide = !_hide),
-                              icon: Icon(_hide ? Icons.visibility_outlined : Icons.visibility_off_outlined),
-                            ),
-                          ),
-                          onSubmitted: (_) => _verify(),
-                        ),
-                      ],
                       const SizedBox(height: 18),
                       ListenableBuilder(
                         listenable: _code,
                         builder: (context, _) => GradientButton(
-                          label: widget.reset ? s.saveNewPassword : s.verifyButton,
+                          label: s.verifyButton,
                           icon: Icons.verified_rounded,
                           loading: _busy,
                           onPressed: _code.text.length == VerifyCodeScreen.length ? _verify : null,
