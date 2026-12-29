@@ -215,6 +215,11 @@ void main() {
       }
 
       await shot('home', const HomeShell());
+      expect(find.text('!'), findsNothing);
+      await tester.tap(find.text(lang == 'ar' ? 'نسائي' : 'Women').first);
+      await _settle(tester);
+      expect(find.text('!'), findsOneWidget);
+      await _save(tester, 'build/wide/$name-filtered.png');
       for (final (icon, screen) in [
         (AppIcons.saved, 'saved'),
         (AppIcons.chats, 'chats'),

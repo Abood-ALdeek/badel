@@ -15,7 +15,7 @@ is already on Google Play as `com.badel.app`.
 |---|---|
 | Name on the home screen | Badel |
 | Bundle ID | `com.badel.app` (same as Android) |
-| Version | 1.0.2 (build 3), from `pubspec.yaml` |
+| Version | 1.0.2 (build 4), from `pubspec.yaml` |
 | Minimum iOS | 15.0 |
 | Languages | English and Arabic (RTL) |
 | Backend | Self-hosted Supabase on adham-srv2: `https://badel-api.adham.no` |

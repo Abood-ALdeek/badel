@@ -225,7 +225,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 _setFilter(_filter.copyWith(query: q));
               },
               onFilters: _openFilters,
-              filterCount: _filter.activeCount,
+              filtered: _filter.activeCount > 0,
             ),
           ),
           if (repo.isDemo)
@@ -359,14 +359,16 @@ class _Header extends StatelessWidget {
     required this.onSearch,
     required this.onSubmit,
     required this.onFilters,
-    required this.filterCount,
+    required this.filtered,
   });
 
   final TextEditingController search;
   final ValueChanged<String> onSearch;
   final ValueChanged<String> onSubmit;
   final VoidCallback onFilters;
-  final int filterCount;
+
+  /// A category, city or condition is chosen: the button shows a "!".
+  final bool filtered;
 
   @override
   Widget build(BuildContext context) =>
@@ -536,9 +538,13 @@ class _Header extends StatelessWidget {
                       ),
                       const SizedBox(width: 10),
                       Badge(
-                        isLabelVisible: filterCount > 0,
-                        backgroundColor: AppColors.accent,
-                        label: Text('$filterCount', style: const TextStyle(fontWeight: FontWeight.w800)),
+                        isLabelVisible: filtered,
+                        backgroundColor: Colors.white,
+                        largeSize: 20,
+                        label: const Text(
+                          '!',
+                          style: TextStyle(color: AppColors.accent, fontSize: 14, fontWeight: FontWeight.w900),
+                        ),
                         child: Material(
                           color: AppColors.accent,
                           borderRadius: BorderRadius.circular(18),
