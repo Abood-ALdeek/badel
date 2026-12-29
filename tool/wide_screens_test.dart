@@ -231,7 +231,7 @@ void main() {
         await _settle(tester);
         await _save(tester, 'build/wide/$name-chats2.png');
       }
-      if (size.width >= 900) {
+      {
         final (_, empty) = await _setup(tester, seed: false);
         for (final (icon, screen) in [
           (AppIcons.homeOn, 'home0'),

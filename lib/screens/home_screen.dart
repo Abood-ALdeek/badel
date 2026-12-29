@@ -205,8 +205,8 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _feed(BuildContext context, S s, Repository repo, bool filtering) {
-    // Computers have room to spare while there are only a few items.
-    final few = isWide(context) && !filtering && _items.length < 10;
+    // There is room to spare while there are only a few items.
+    final few = !filtering && _items.length < 10;
     return RefreshIndicator(
       onRefresh: _load,
       color: AppColors.primary,
@@ -430,7 +430,7 @@ class _Header extends StatelessWidget {
                           s.appName,
                           style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w900),
                         ),
-                        const Spacer(),
+                        const Expanded(child: Center(child: FloatingIcons.row())),
                         language,
                       ],
                     ),

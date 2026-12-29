@@ -9,6 +9,7 @@ import '../widgets/ui.dart';
 import 'chat_screen.dart';
 import '../widgets/layout.dart';
 import '../widgets/how_it_works.dart';
+import '../widgets/fillers.dart';
 
 /// List of the person's chats, newest first.
 class ChatsScreen extends StatefulWidget {
@@ -171,30 +172,20 @@ class _ChatsScreenState extends State<ChatsScreen> {
                   const Padding(padding: EdgeInsets.symmetric(horizontal: 20), child: Shimmer(height: 84, radius: 22)),
             )
           else if (chats.isEmpty)
-            if (isWide(context))
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 50, 20, 0),
-                  child: Column(
-                    children: [
-                      EmptyState(icon: Icons.chat_bubble_outline_rounded, title: s.chatsEmpty, body: s.chatsEmptyBody),
-                      const SizedBox(height: 20),
-                      const MaxWidth(width: 900, child: HowItWorks(across: true)),
-                    ],
-                  ),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(20, isWide(context) ? 50 : 10, 20, 0),
+                child: Column(
+                  children: [
+                    EmptyState(icon: Icons.chat_bubble_outline_rounded, title: s.chatsEmpty, body: s.chatsEmptyBody),
+                    const SizedBox(height: 20),
+                    isWide(context)
+                        ? const MaxWidth(width: 900, child: HowItWorks(across: true))
+                        : const SectionCard(padding: EdgeInsets.all(20), child: HowItWorks()),
+                  ],
                 ),
-              )
-            else
-              SliverFillRemaining(
-                hasScrollBody: false,
-                child: Center(
-                  child: EmptyState(
-                    icon: Icons.chat_bubble_outline_rounded,
-                    title: s.chatsEmpty,
-                    body: s.chatsEmptyBody,
-                  ),
-                ),
-              )
+              ),
+            )
           else
             SliverPadding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -208,6 +199,20 @@ class _ChatsScreenState extends State<ChatsScreen> {
                     selected: isWide(context) && chats[i].id == _picked?.id,
                     onTap: () => _open(chats[i]),
                   ),
+                ),
+              ),
+            ),
+          // Phones: something useful under a short list.
+          if (!isWide(context) && chats != null && chats.isNotEmpty && chats.length < 4)
+            const SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(20, 24, 20, 0),
+                child: Column(
+                  children: [
+                    SectionCard(padding: EdgeInsets.all(20), child: HowItWorks()),
+                    SizedBox(height: 14),
+                    SafetyCard(),
+                  ],
                 ),
               ),
             ),

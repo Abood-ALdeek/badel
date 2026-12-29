@@ -6,25 +6,26 @@ import '../data/catalog.dart';
 import '../l10n/strings.dart';
 import '../theme.dart';
 import 'app_icons.dart';
+import 'layout.dart';
 import 'motion.dart';
 import 'ui.dart';
 
 /// Category tiles drifting on a coloured header. Decoration only.
 class FloatingIcons extends StatefulWidget {
-  const FloatingIcons({super.key, this.width = 250, this.height = 130});
+  const FloatingIcons({super.key, this.width = 250, this.height = 130}) : _tiles = _group;
+
+  /// Around a photo in the middle, for phone profile headers.
+  const FloatingIcons.around({super.key, required this.width, this.height = 170}) : _tiles = _around;
+
+  /// A few small ones in a row, for the phone home header.
+  const FloatingIcons.row({super.key, this.width = 96, this.height = 38}) : _tiles = _row;
 
   final double width;
   final double height;
-
-  @override
-  State<FloatingIcons> createState() => _FloatingIconsState();
-}
-
-class _FloatingIconsState extends State<FloatingIcons> with SingleTickerProviderStateMixin {
-  late final _c = AnimationController(vsync: this, duration: const Duration(seconds: 9))..repeat();
+  final List<(String, double, double, double, double)> _tiles;
 
   // Category, position (0..1 of the free space), size, tilt.
-  static const _tiles = [
+  static const _group = [
     ('phones', 0.02, 0.10, 54.0, -0.16),
     ('games', 0.36, 0.72, 58.0, 0.12),
     ('bikes', 0.52, 0.00, 46.0, 0.10),
@@ -32,6 +33,24 @@ class _FloatingIconsState extends State<FloatingIcons> with SingleTickerProvider
     ('books', 0.00, 1.00, 42.0, 0.14),
     ('music', 0.82, 1.00, 44.0, -0.12),
   ];
+  static const _around = [
+    ('phones', 0.05, 0.30, 44.0, -0.16),
+    ('books', 0.17, 0.92, 36.0, 0.14),
+    ('games', 0.95, 0.26, 46.0, 0.14),
+    ('bikes', 0.82, 0.92, 36.0, -0.12),
+  ];
+  static const _row = [
+    ('phones', 0.00, 0.50, 26.0, -0.16),
+    ('games', 0.50, 0.10, 30.0, 0.12),
+    ('music', 1.00, 0.70, 26.0, 0.16),
+  ];
+
+  @override
+  State<FloatingIcons> createState() => _FloatingIconsState();
+}
+
+class _FloatingIconsState extends State<FloatingIcons> with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(vsync: this, duration: const Duration(seconds: 9))..repeat();
 
   @override
   void dispose() {
@@ -50,7 +69,7 @@ class _FloatingIconsState extends State<FloatingIcons> with SingleTickerProvider
           builder: (context, _) => Stack(
             clipBehavior: Clip.none,
             children: [
-              for (final (i, (id, x, y, size, tilt)) in _tiles.indexed)
+              for (final (i, (id, x, y, size, tilt)) in widget._tiles.indexed)
                 Positioned(
                   left: x * (widget.width - size),
                   top: y * (widget.height - size) + 7 * math.sin(2 * math.pi * (_c.value + i / 6)),
@@ -161,7 +180,8 @@ class SwapIdeas extends StatelessWidget {
               crossAxisSpacing: 14,
             ),
             children: [
-              for (final (i, (a, b, text)) in ideas.indexed)
+              // Phones show one under the other, so fewer.
+              for (final (i, (a, b, text)) in ideas.take(isWide(context) ? 6 : 4).indexed)
                 AppearIn(
                   index: i,
                   child: Pressable(

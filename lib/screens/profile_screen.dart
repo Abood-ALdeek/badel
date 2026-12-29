@@ -159,7 +159,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 onTap: () => showAboutDialog(
                   context: context,
                   applicationName: s.appName,
-                  applicationVersion: '1.0.0',
+                  applicationVersion: '1.0.2',
                   applicationIcon: const AppLogo(size: 52),
                   children: [Text(s.tagline)],
                 ),
@@ -211,18 +211,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       const SliverPadding(padding: EdgeInsets.symmetric(horizontal: 20), sliver: ShimmerGrid(count: 2))
                     else if (shown.isEmpty)
                       SliverToBoxAdapter(
-                        child: EmptyState(
-                          icon: _showSwapped ? Icons.handshake_outlined : Icons.add_photo_alternate_outlined,
-                          title: s.noItemsYet,
-                          body: '',
-                          action: _showSwapped ? null : s.postFirst,
-                          onAction: widget.onPost,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 20),
+                          child: _EmptyItems(onPost: _showSwapped ? null : widget.onPost),
                         ),
                       )
                     else
                       SliverPadding(
                         padding: const EdgeInsets.symmetric(horizontal: 20),
-                        sliver: itemGrid(shown, (i) => Navigator.of(context).push(itemRoute(i)), showFavorite: false),
+                        sliver: itemGrid(
+                          shown,
+                          (i) => Navigator.of(context).push(itemRoute(i)),
+                          showFavorite: false,
+                          onAdd: _showSwapped || shown.length >= 6 ? null : widget.onPost,
+                        ),
                       ),
                     SliverToBoxAdapter(
                       child: Padding(
@@ -301,7 +303,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 }
 
-/// Empty items list on computers: how a swap goes, and the button to start.
+/// Empty items list: how a swap goes, and the button to start.
 class _EmptyItems extends StatelessWidget {
   const _EmptyItems({this.onPost});
 
@@ -311,7 +313,7 @@ class _EmptyItems extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = S.of(context);
     return SectionCard(
-      padding: const EdgeInsets.all(30),
+      padding: EdgeInsets.all(isWide(context) ? 30 : 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -353,6 +355,11 @@ class ProfileHeader extends StatelessWidget {
         child: Stack(
           children: [
             const Positioned.fill(child: DriftingBlobs()),
+            Positioned(
+              top: top + 10,
+              left: 0,
+              child: FloatingIcons.around(width: MediaQuery.sizeOf(context).width),
+            ),
             Padding(
               padding: EdgeInsets.fromLTRB(20, top + 10, 20, 22),
               child: Column(

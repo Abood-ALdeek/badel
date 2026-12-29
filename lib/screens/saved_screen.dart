@@ -95,8 +95,7 @@ class _SavedScreenState extends State<SavedScreen> {
           else if (items == null)
             const SliverPadding(padding: EdgeInsets.symmetric(horizontal: 20), sliver: ShimmerGrid(count: 4))
           else if (items.isEmpty)
-            _EmptyArea(
-              fill: !isWide(context),
+            SliverToBoxAdapter(
               child: Center(
                 child: EmptyState(
                   icon: Icons.favorite_border_rounded,
@@ -111,25 +110,12 @@ class _SavedScreenState extends State<SavedScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 20),
               sliver: itemGrid(items, (i) => Navigator.of(context).push(itemRoute(i))),
             ),
-          if (isWide(context) && items != null && items.length < 6)
-            SliverToBoxAdapter(child: SwapIdeas(onPost: widget.onPost)),
+          if (items != null && items.length < 6) SliverToBoxAdapter(child: SwapIdeas(onPost: widget.onPost)),
           SliverToBoxAdapter(child: SizedBox(height: isWide(context) ? 40 : 120)),
         ],
       ),
     );
   }
-}
-
-/// Fills the rest of the screen, or just its own height when more follows.
-class _EmptyArea extends StatelessWidget {
-  const _EmptyArea({required this.fill, required this.child});
-
-  final bool fill;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) =>
-      fill ? SliverFillRemaining(hasScrollBody: false, child: child) : SliverToBoxAdapter(child: child);
 }
 
 /// Big page title used by the tab screens.
