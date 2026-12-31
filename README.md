@@ -24,8 +24,8 @@
   <a href="https://www.linkedin.com/feed/update/urn:li:activity:7535390098322939904/">
     <img alt="Watch the project video on LinkedIn" src="https://img.shields.io/badge/Watch%20the%20video-LinkedIn-0A66C2?logo=linkedin&logoColor=white">
   </a>
-  <a href="https://github.com/Abood-ALdeek/badel/raw/main/release/badel.apk">
-    <img alt="Download the Android APK" src="https://img.shields.io/badge/Download-APK-3DDC84?logo=android&logoColor=white">
+  <a href="https://play.google.com/store/apps/details?id=com.badel.app">
+    <img alt="Get it on Google Play" src="https://img.shields.io/badge/Google%20Play-Get%20the%20app-3DDC84?logo=googleplay&logoColor=white">
   </a>
 </p>
 
@@ -65,7 +65,7 @@ It's built for the Arab world first (full right-to-left Arabic, Jordanian govern
 
 **Swapping**
 - Post an item with up to 6 photos, title, description, condition, category, city and *what you want in return*
-- 33 categories with their own colours and icons — phones to cars, books to musical instruments
+- 34 categories with their own colours and icons — phones to cars, books to musical instruments
 - Home feed with search, category strip, filters (category, city, condition) and endless scrolling
 - Item page with full, uncropped photos, thumbnails, pinch / double-tap zoom and swipe-down to close, plus similar items
 - Save items you like; mark your own items as swapped
